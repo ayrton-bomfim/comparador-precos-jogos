@@ -186,7 +186,10 @@ function Jogos() {
 
     const timeout = window.setTimeout(() => {
       const atuais = new URLSearchParams(window.location.search)
-      if (atuais.get('busca') === termo && !atuais.has('pagina')) return
+      // Só volta à página 1 quando o termo muda. Este efeito também roda a cada
+      // mudança da URL (o setSearchParams do React Router muda junto com ela),
+      // inclusive ao paginar; apagar a página aqui desfazia o clique.
+      if (atuais.get('busca') === termo) return
       atuais.set('busca', termo)
       atuais.delete('pagina')
       setSearchParams(atuais, { replace: true })
