@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from ..banco_dados import get_db
@@ -34,10 +35,24 @@ def agora_brasilia() -> datetime:
 
 def garantir_catalogo(db: Session, usuario_id: int) -> None:
     existentes = {c.codigo for c in db.query(Conquista.codigo).filter(Conquista.usuario_id == usuario_id).all()}
-    for item in CATALOGO:
-        if item["codigo"] not in existentes:
-            dados = {"ativado_em": agora_brasilia().isoformat()} if item["grupo"] == 1 else {}
-            db.add(Conquista(usuario_id=usuario_id, **item, progresso=0, desbloqueada_em=None, dados=dados))
+    # Com o catálogo completo (o caso comum) nada é inserido nem consome a sequência do id.
+    faltantes = [item for item in CATALOGO if item["codigo"] not in existentes]
+    if faltantes:
+        # Na primeira visita, duas requisições da mesma conta (ex.: /api/conquistas e /api/favoritos)
+        # podem ver o catálogo vazio ao mesmo tempo. O ON CONFLICT faz a segunda esperar a primeira e
+        # pular o que ela já criou, em vez de falhar com UniqueViolation em uq_conquistas_usuario_codigo.
+        ativado_em = agora_brasilia().isoformat()
+        db.execute(
+            pg_insert(Conquista)
+            .values([
+                {**item, "usuario_id": usuario_id, "progresso": 0, "desbloqueada_em": None,
+                 "dados": {"ativado_em": ativado_em} if item["grupo"] == 1 else {}}
+                for item in faltantes
+            ])
+            .on_conflict_do_nothing(index_elements=["usuario_id", "codigo"])
+        )
+    # A sessão não usa autoflush: isto também grava o que o chamador deixou pendente
+    # (ex.: HistoricoFavorito em favoritos._sincronizar_favoritos_atuais) antes das consultas seguintes.
     db.flush()
     # Para usuários que já tinham as conquistas do grupo 1 concluídas antes desta versão.
     ativar_grupos_se_necessario(db, usuario_id)
