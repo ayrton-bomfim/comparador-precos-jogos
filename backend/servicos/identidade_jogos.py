@@ -27,15 +27,81 @@ def chave_nome(nome):
     return re.sub(r"[^a-z0-9]+", "", texto)
 
 
+# Qualificadores que só dizem "é a edição padrão" e mudam de uma loja para outra: a Epic
+# em português usa "Edição Standard de X" ou "X Edição Standard"; a Steam, quase sempre "X".
+_EDICAO_PADRAO = re.compile(
+    r"\bedicao (?:standard|padrao)(?: (?:de|do|da|dos|das))?\b"
+    r"|\b(?:standard|base) (?:edition|game)\b"
+    r"|\b(?:edition|edicao)\b"
+)
+
+# Palavras que indicam outro produto, com o termo em português apontando para o mesmo
+# conceito do inglês. Se só um dos nomes tem alguma delas, não é o mesmo jogo
+# ("Syndicate Gold Edition" x "Syndicate"), por mais parecidos que os nomes sejam.
+_EDICOES = {
+    "deluxe": "deluxe", "gold": "gold", "ultimate": "ultimate", "premium": "premium",
+    "complete": "complete", "completa": "complete", "definitive": "definitive", "definitiva": "definitive",
+    "goty": "goty", "game of the year": "goty", "jogo do ano": "goty",
+    "collectors": "collectors", "colecionador": "collectors", "special": "special", "especial": "special",
+    "anniversary": "anniversary", "aniversario": "anniversary", "legendary": "legendary", "lendaria": "legendary",
+    "platinum": "platinum", "royal": "royal", "season pass": "season pass", "passe de temporada": "season pass",
+    "bundle": "bundle", "pacote": "bundle", "pack": "bundle", "soundtrack": "soundtrack",
+    "trilha sonora": "soundtrack", "expansion": "expansion", "expansao": "expansion", "upgrade": "upgrade",
+    "vip": "vip", "founder": "founders", "founders": "founders", "fundador": "founders",
+    "master": "master", "mestre": "master", "remastered": "remastered", "remasterizado": "remastered",
+    "remake": "remake", "directors cut": "directors cut",
+}
+_EDICOES_DISTINTAS = re.compile(
+    r"\b(?:" + "|".join(re.escape(termo) for termo in sorted(_EDICOES, key=len, reverse=True)) + r")\b"
+)
+
+# Numerais romanos de duas ou mais letras ("V" e "X" sozinhos são ambíguos, como em "X-COM").
+_ROMANOS = {
+    "ii": "2", "iii": "3", "iv": "4", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "xi": "11",
+    "xii": "12", "xiii": "13", "xiv": "14", "xv": "15", "xvi": "16", "xvii": "17", "xviii": "18",
+    "xix": "19", "xx": "20",
+}
+
+
+def _palavras_titulo(nome):
+    """Título em minúsculas, sem acentos, símbolos nem apóstrofos, com palavras separadas."""
+    texto = re.sub(r"[™®©]", "", nome or "").replace("&", " and ")
+    texto = re.sub(r"['’`´]", "", texto)  # "Assassin's" e "Assassin’s" viram "Assassins"
+    texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", texto).strip()
+
+
+def chave_titulo(nome):
+    """Chave para comparar o título do mesmo jogo em lojas diferentes.
+
+    Além do que chave_nome faz, ignora os qualificadores de edição padrão
+    ("Standard Edition", "Edição Standard de ..."), a palavra "edição/edition"
+    sozinha e o artigo "the"; troca numerais romanos por algarismos ("Assassin's
+    Creed II" = "Assassin's Creed 2") e escreve as edições num termo único
+    ("Edição Jogo do Ano" = "Game of the Year Edition"). Edições de verdade
+    (Deluxe, Gold...) continuam no texto.
+    """
+    texto = _EDICAO_PADRAO.sub(" ", _palavras_titulo(nome))
+    texto = _EDICOES_DISTINTAS.sub(lambda achado: " " + _EDICOES[achado.group(0)].replace(" ", "") + " ", texto)
+    return "".join(_ROMANOS.get(palavra, palavra) for palavra in texto.split() if palavra != "the")
+
+
+def edicoes_distintas(nome_a, nome_b):
+    """Edições (já no termo único) que aparecem em só um dos dois nomes."""
+    a = {_EDICOES[termo] for termo in _EDICOES_DISTINTAS.findall(_palavras_titulo(nome_a))}
+    b = {_EDICOES[termo] for termo in _EDICOES_DISTINTAS.findall(_palavras_titulo(nome_b))}
+    return a ^ b
+
+
 def similaridade(nome_a, nome_b):
-    a, b = chave_nome(nome_a), chave_nome(nome_b)
+    a, b = chave_titulo(nome_a), chave_titulo(nome_b)
     if not a or not b:
         return 0.0
     return SequenceMatcher(None, a, b).ratio()
 
 
 def nomes_compativeis(nome_a, nome_b):
-    return similaridade(nome_a, nome_b) >= LIMIAR_NOME
+    return not edicoes_distintas(nome_a, nome_b) and similaridade(nome_a, nome_b) >= LIMIAR_NOME
 
 
 def appids_steam_das_ofertas_epic(offer_ids):

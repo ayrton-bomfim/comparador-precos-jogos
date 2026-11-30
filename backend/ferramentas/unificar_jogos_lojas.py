@@ -9,16 +9,24 @@ com metade dos preços.
 Como o par é encontrado:
 1. Cada oferta Epic é convertida no ID de jogo do IsThereAnyDeal (ITAD).
 2. O ITAD devolve os AppIDs Steam desse mesmo jogo (só "app/", não pacotes).
-3. Se existe um jogo só-Steam com esse AppID e o nome bate (similaridade
-   >= LIMIAR_NOME), o par é unido automaticamente. O nome é conferido porque
-   o ITAD erra em títulos genéricos (ex.: ofertas chamadas só "Deluxe
-   Edition" associadas à Deluxe de outro jogo).
-4. Pares com nome divergente, conflitos e coincidências só de nome vão para
-   um CSV de revisão manual; nada é unido sem as duas evidências.
+3. Se existe um jogo só-Steam com esse AppID e os nomes são compatíveis
+   (identidade_jogos.nomes_compativeis: similaridade >= LIMIAR_NOME depois de
+   ignorar "Edição Standard", ™/® e numerais romanos, e nenhuma edição como
+   Deluxe ou Gold em só um dos lados), o par é unido automaticamente. O nome é
+   conferido porque o ITAD erra em títulos genéricos (ex.: ofertas chamadas só
+   "Deluxe Edition" associadas à Deluxe de outro jogo).
+4. Pares com nome divergente, edições diferentes, conflitos e coincidências só
+   de nome vão para um CSV de revisão manual; nada é unido sem as duas evidências.
 
 Na união, o jogo da Steam é mantido e recebe os dados, ofertas, histórico
 Epic, favoritos, alertas, auditorias e itens de vitrine do jogo da Epic, que
 é removido. Cada união é registrada em mesclagens_jogos.
+
+Da auditoria de conteúdo, o jogo unido fica com a mais restritiva das duas
+(escolher_auditoria), exceto a pendência automática "Fora do catálogo", que
+não esconde um jogo visível pela outra linha, e a exclusão por duplicidade.
+A simulação lista os jogos que vão ficar ocultos e grava todos os pares em
+logs/unificacao_jogos_pares.csv.
 
 Também grava jogos.itad_id em todos os jogos com Epic resolvidos.
 
@@ -39,10 +47,13 @@ from pathlib import Path
 from sqlalchemy import text
 
 from ..banco_dados import engine
-from ..servicos.identidade_jogos import LIMIAR_NOME, chave_nome, similaridade
+from ..servicos.identidade_jogos import LIMIAR_NOME, chave_titulo, edicoes_distintas, similaridade
 from ..servicos.itad import SHOP_EPIC, SHOP_STEAM, ids_loja_por_itad, mapear_ids_loja
 
 ARQUIVO_REVISAO = Path(__file__).resolve().parents[2] / "logs" / "unificacao_jogos_revisar.csv"
+ARQUIVO_PARES = Path(__file__).resolve().parents[2] / "logs" / "unificacao_jogos_pares.csv"
+CAMPOS_CSV = ["motivo", "similaridade", "epic_jogo_id", "epic_nome", "epic_id",
+              "steam_jogo_id", "steam_nome", "steam_id", "itad_id", "auditoria"]
 
 
 def _carregar(conexao):
@@ -123,13 +134,25 @@ def encontrar_pares(conexao):
             revisao.append({**item, "motivo": f"Jogo Steam já tem outra Epic ({steam.epic_id})"})
         elif steam.id in steam_ja_usado:
             revisao.append({**item, "motivo": "Outra linha Epic já foi unida a este jogo Steam"})
+        elif edicoes := edicoes_distintas(epic.nome, steam.nome):
+            revisao.append({**item, "motivo": f"Edições diferentes ({', '.join(sorted(edicoes))})"})
         elif nota < LIMIAR_NOME:
-            revisao.append({**item, "motivo": "Nome diverge (possível edição ou mapeamento errado do ITAD)"})
+            revisao.append({**item, "motivo": "Nome diverge (possível tradução ou mapeamento errado do ITAD)"})
         else:
             steam_ja_usado.add(steam.id)
             pares.append(item)
 
+    prever_visibilidade(conexao, pares)
     return pares, revisao, itad_por_jogo
+
+
+def prever_visibilidade(conexao, pares):
+    """Preenche par["auditoria"]: como o jogo unido vai ficar no catálogo."""
+    auditorias = _auditorias(conexao, {p["steam_jogo_id"] for p in pares} | {p["epic_jogo_id"] for p in pares})
+    for par in pares:
+        mantida, removida = auditorias.get(par["steam_jogo_id"]), auditorias.get(par["epic_jogo_id"])
+        escolha = escolher_auditoria(mantida, removida)
+        par["auditoria"] = descrever_auditoria({"mantido": mantida, "removido": removida}.get(escolha))
 
 
 def coincidencias_so_de_nome(conexao, ja_tratados):
@@ -141,11 +164,11 @@ def coincidencias_so_de_nome(conexao, ja_tratados):
     so_steam = {}
     for linha in linhas:
         if linha.steam_id:
-            so_steam.setdefault(chave_nome(linha.nome), []).append(linha)
+            so_steam.setdefault(chave_titulo(linha.nome), []).append(linha)
     revisao = []
     for linha in linhas:
         if linha.epic_id and linha.id not in ja_tratados:
-            iguais = so_steam.get(chave_nome(linha.nome), [])
+            iguais = so_steam.get(chave_titulo(linha.nome), [])
             if iguais:
                 revisao.append({
                     "itad_id": "", "epic_jogo_id": linha.id, "epic_nome": linha.nome, "epic_id": linha.epic_id,
@@ -160,6 +183,78 @@ def coincidencias_so_de_nome(conexao, ja_tratados):
 # Tabelas com chave única (usuario_id, jogo_id): move o que não conflita e
 # descarta o restante (o usuário já tem o item no jogo mantido).
 TABELAS_USUARIO_JOGO = ("favoritos", "historico_favoritos", "alertas_preco")
+
+# Auditoria de conteúdo (uma por jogo; "pendente" e "excluido" escondem o jogo do catálogo).
+MOTIVO_FORA_DO_CATALOGO = "Fora do catálogo"
+MOTIVO_DUPLICADO = "Duplicado ou redundante"
+PESO_STATUS = {"aprovado": 1, "restrito": 1, "pendente": 2, "excluido": 3}
+
+
+def _sinal_fraco(auditoria):
+    """Pendência automática "Fora do catálogo": a Curadoria a cria para jogos da mesma
+    desenvolvedora/publicadora de um jogo excluído. É só um aviso para revisão."""
+    return (auditoria is not None and auditoria["status"] == "pendente"
+            and auditoria["origem"] == "automatico" and auditoria["motivo"] == MOTIVO_FORA_DO_CATALOGO)
+
+
+def escolher_auditoria(mantida, removida):
+    """Qual auditoria o jogo unido herda: "mantido", "removido" ou None (fica sem auditoria).
+
+    Vale a mais restritiva, porque é o mesmo jogo (conteúdo sensível, por exemplo, vale
+    nas duas lojas). Duas exceções: a exclusão por duplicidade perde o sentido com a
+    união, e o sinal fraco não esconde um jogo que estava visível pela outra linha.
+    Em empate fica a do jogo mantido.
+    """
+    def peso(auditoria):
+        if auditoria is None or auditoria["motivo"] == MOTIVO_DUPLICADO:
+            return 0
+        return PESO_STATUS.get(auditoria["status"], 2)
+
+    pesos = {"mantido": peso(mantida), "removido": peso(removida)}
+    if _sinal_fraco(mantida) and pesos["removido"] <= 1:
+        pesos["mantido"] = 0
+    if _sinal_fraco(removida) and pesos["mantido"] <= 1:
+        pesos["removido"] = 0
+    escolha = max(("mantido", "removido"), key=pesos.get)
+    return escolha if pesos[escolha] else None
+
+
+def descrever_auditoria(auditoria):
+    if auditoria is None or auditoria["status"] not in ("pendente", "excluido"):
+        return "visível"
+    return f"oculto: {auditoria['status']} ({auditoria['origem']}, {auditoria['motivo'] or 'sem motivo'})"
+
+
+def _auditorias(conexao, jogo_ids):
+    linhas = conexao.execute(text("""
+        SELECT id, jogo_id, status, origem, motivo FROM auditorias_conteudo WHERE jogo_id = ANY(:ids)
+    """), {"ids": list(jogo_ids)}).mappings().all()
+    return {linha["jogo_id"]: dict(linha) for linha in linhas}
+
+
+def _unir_auditorias(conexao, p, nome_mantido):
+    """Deixa no jogo mantido só a auditoria escolhida; o histórico da outra é religado a ela."""
+    auditorias = _auditorias(conexao, (p["manter"], p["remover"]))
+    mantida, removida = auditorias.get(p["manter"]), auditorias.get(p["remover"])
+    escolha = escolher_auditoria(mantida, removida)
+    fica = {"mantido": mantida, "removido": removida}.get(escolha)
+    descartadas = [a for a in (mantida, removida) if a is not None and a is not fica]
+    for auditoria in descartadas:
+        if fica is not None:
+            # Senão o ON DELETE CASCADE apagaria o histórico junto com a auditoria descartada.
+            conexao.execute(text("UPDATE auditorias_conteudo_historico SET auditoria_id = :fica WHERE auditoria_id = :sai"),
+                            {"fica": fica["id"], "sai": auditoria["id"]})
+        conexao.execute(text("DELETE FROM auditorias_conteudo WHERE id = :id"), {"id": auditoria["id"]})
+    if escolha == "removido":
+        conexao.execute(text("UPDATE auditorias_conteudo SET jogo_id = :manter, nome_jogo = :nome WHERE id = :id"),
+                        {"manter": p["manter"], "nome": nome_mantido[:255], "id": fica["id"]})
+    conexao.execute(text("UPDATE jogos SET status_auditoria = :status WHERE id = :manter"),
+                    {"status": fica["status"] if fica else "nao_avaliado", "manter": p["manter"]})
+    return {
+        "herdada_de": escolha,
+        "resultado": descrever_auditoria(fica),
+        "descartadas": [{k: a[k] for k in ("status", "origem", "motivo")} for a in descartadas],
+    }
 
 
 def unir(conexao, manter_id, remover_id, criterio, detalhes):
@@ -182,8 +277,6 @@ def unir(conexao, manter_id, remover_id, criterio, detalhes):
             itad_id = COALESCE(m.itad_id, :itad_id),
             visualizacoes = m.visualizacoes + r.visualizacoes,
             eh_brasileiro = m.eh_brasileiro OR r.eh_brasileiro,
-            status_auditoria = CASE WHEN m.status_auditoria = 'nao_avaliado'
-                                    THEN r.status_auditoria ELSE m.status_auditoria END,
             updated_at = now()
         FROM (SELECT j.*, CAST(:epic_id AS VARCHAR) AS epic_id_original FROM jogos j WHERE j.id = :remover) r
         WHERE m.id = :manter
@@ -200,22 +293,13 @@ def unir(conexao, manter_id, remover_id, criterio, detalhes):
     movidos["usuarios_recomendacao"] = conexao.execute(
         text("UPDATE usuarios SET jogo_recomendado_id = :manter WHERE jogo_recomendado_id = :remover"), p).rowcount
 
-    # Tabelas com um registro por jogo: o mantido prevalece se já tiver.
-    for tabela in ("epic_catalogo", "auditorias_conteudo"):
-        movidos[tabela] = conexao.execute(text(f"""
-            UPDATE {tabela} SET jogo_id = :manter
-            WHERE jogo_id = :remover
-              AND NOT EXISTS (SELECT 1 FROM {tabela} WHERE jogo_id = :manter)
-        """), p).rowcount
-
-    # Se a auditoria do removido ficou para trás (o mantido já tinha uma), o
-    # histórico dela passa para a do mantido; senão o ON DELETE CASCADE da
-    # auditoria removida apagaria esse histórico.
-    movidos["auditorias_historico_religadas"] = conexao.execute(text("""
-        UPDATE auditorias_conteudo_historico h SET auditoria_id = m.id
-        FROM auditorias_conteudo r, auditorias_conteudo m
-        WHERE r.jogo_id = :remover AND m.jogo_id = :manter AND h.auditoria_id = r.id
+    # Um registro por jogo: o do mantido prevalece se já tiver.
+    movidos["epic_catalogo"] = conexao.execute(text("""
+        UPDATE epic_catalogo SET jogo_id = :manter
+        WHERE jogo_id = :remover
+          AND NOT EXISTS (SELECT 1 FROM epic_catalogo WHERE jogo_id = :manter)
     """), p).rowcount
+    movidos["auditoria"] = _unir_auditorias(conexao, p, mantido["nome"])
 
     for tabela in TABELAS_USUARIO_JOGO:
         movidos[tabela] = conexao.execute(text(f"""
@@ -243,14 +327,12 @@ def unir(conexao, manter_id, remover_id, criterio, detalhes):
     return movidos
 
 
-def gravar_revisao(revisao):
-    ARQUIVO_REVISAO.parent.mkdir(parents=True, exist_ok=True)
-    campos = ["motivo", "similaridade", "epic_jogo_id", "epic_nome", "epic_id",
-              "steam_jogo_id", "steam_nome", "steam_id", "itad_id"]
-    with ARQUIVO_REVISAO.open("w", newline="", encoding="utf-8-sig") as arquivo:
-        escritor = csv.DictWriter(arquivo, fieldnames=campos, extrasaction="ignore")
+def gravar_csv(caminho, linhas):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    with caminho.open("w", newline="", encoding="utf-8-sig") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=CAMPOS_CSV, extrasaction="ignore")
         escritor.writeheader()
-        escritor.writerows(revisao)
+        escritor.writerows(linhas)
 
 
 def main():
@@ -276,8 +358,15 @@ def main():
               f"-> Steam {par['steam_jogo_id']} '{par['steam_nome']}' ({par['steam_id']})")
     if len(pares) > 20:
         print(f"  ... e mais {len(pares) - 20}")
+    ocultos = [par for par in pares if par["auditoria"] != "visível"]
+    print(f"Depois da união, {len(pares) - len(ocultos)} ficam visíveis e {len(ocultos)} ficam ocultos "
+          "até a Curadoria revisar:")
+    for par in ocultos:
+        print(f"  Steam {par['steam_jogo_id']} '{par['steam_nome']}' -> {par['auditoria']}")
+    gravar_csv(ARQUIVO_PARES, [{**par, "motivo": "Unir (ITAD + nome)"} for par in pares])
+    print(f"Lista completa dos pares: {ARQUIVO_PARES}")
 
-    gravar_revisao(revisao)
+    gravar_csv(ARQUIVO_REVISAO, revisao)
     motivos = {}
     for item in revisao:
         chave = item["motivo"].split(" (")[0]
