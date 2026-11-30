@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 
-import { API_URL } from '../servicos/api'
+import { API_URL, buscarComRetentativa } from '../servicos/api'
 
 export const API_BASE = API_URL
 
 const TOKEN_KEY = 'desctrl_token'
 const TEMPO_INATIVIDADE_MS = 6 * 60 * 60 * 1000
 const INTERVALO_MINIMO_REFRESH_MS = 60 * 1000
+// Se a API estiver fora do ar ao abrir o site, a sessão é verificada de novo depois.
+const ESPERA_NOVA_VERIFICACAO_MS = 10 * 1000
 const AuthContext = createContext(null)
 
 // O JWT controla a validade máxima do token, e os eventos humanos controlam
@@ -24,6 +26,7 @@ export function AuthProvider({ children }) {
   const renovacaoEmAndamentoRef = useRef(false)
   const temporizadorInatividadeRef = useRef(null)
   const tokenValidadoRef = useRef(null)
+  const [tentativaVerificacao, setTentativaVerificacao] = useState(0)
 
   useEffect(() => {
     tokenAtualRef.current = token
@@ -201,6 +204,8 @@ export function AuthProvider({ children }) {
       return () => { ativo = false }
     }
 
+    let novaVerificacao = null
+
     async function carregarUsuario() {
       if (!tokenVerificado) {
         if (ativo) {
@@ -214,11 +219,17 @@ export function AuthProvider({ children }) {
       // aplicação inteira voltar ao estado visual de carregamento.
       // O carregamento global é reservado à inicialização da sessão.
       try {
-        const resposta = await fetch(`${API_BASE}/api/auth/me`, {
+        const resposta = await buscarComRetentativa(`${API_BASE}/api/auth/me`, {
           headers: { Authorization: `Bearer ${tokenVerificado}` },
         })
 
-        if (!resposta.ok) throw new Error('Sessão inválida.')
+        // Só a própria API recusando o token encerra a sessão. Falhas de rede ou
+        // erros do servidor (comuns no primeiro acesso do dia) não deslogam o usuário.
+        if (resposta.status === 401 || resposta.status === 403) {
+          if (ativo && tokenAtualRef.current === tokenVerificado) encerrarSessao(true)
+          return
+        }
+        if (!resposta.ok) throw new Error('Não foi possível verificar a sessão.')
         const dados = await resposta.json()
 
         if (ativo && tokenAtualRef.current === tokenVerificado) {
@@ -226,9 +237,12 @@ export function AuthProvider({ children }) {
           setUsuario(dados)
         }
       } catch {
-        // Uma resposta atrasada de uma sessão anterior não pode apagar a nova sessão.
+        // Uma resposta atrasada de uma sessão anterior não pode afetar a nova sessão.
         if (ativo && tokenAtualRef.current === tokenVerificado) {
-          encerrarSessao(true)
+          novaVerificacao = window.setTimeout(
+            () => setTentativaVerificacao((valor) => valor + 1),
+            ESPERA_NOVA_VERIFICACAO_MS,
+          )
         }
       } finally {
         if (ativo && tokenAtualRef.current === tokenVerificado) {
@@ -238,8 +252,11 @@ export function AuthProvider({ children }) {
     }
 
     carregarUsuario()
-    return () => { ativo = false }
-  }, [token])
+    return () => {
+      ativo = false
+      if (novaVerificacao !== null) window.clearTimeout(novaVerificacao)
+    }
+  }, [token, tentativaVerificacao])
 
   const login = async (username, password) => {
     const corpo = new URLSearchParams()

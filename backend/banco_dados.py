@@ -10,8 +10,16 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from .config import settings
 
-# Engine de conexão com o banco de dados
-engine = create_engine(settings.DATABASE_URL)
+# Engine de conexão com o banco de dados.
+# pool_pre_ping testa a conexão antes de entregá-la à requisição: conexões que
+# ficaram ociosas a noite toda e foram derrubadas (reinício do PostgreSQL, rede,
+# firewall) são trocadas por novas, em vez de fazer a primeira visita do dia
+# falhar com erro 500. pool_recycle renova as conexões periodicamente.
+engine = create_engine(
+    settings.DATABASE_URL,
+    pool_pre_ping=True,
+    pool_recycle=1800,
+)
 
 # Fábrica de sessões para interação com o banco
 SessionLocal = sessionmaker(

@@ -8,12 +8,14 @@ e obter detalhes de um jogo específico.
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from datetime import datetime, timezone
+import logging
 import requests
+import threading
 import time
 from types import SimpleNamespace
 from sqlalchemy import case, func, or_, text
 from sqlalchemy.orm import Session
-from ..banco_dados import get_db
+from ..banco_dados import SessionLocal, get_db
 from ..modelos import Jogo, HistoricoPreco, AuditoriaConteudo, Usuario, NotificacaoUsuario
 from ..seguranca.autenticacao import obter_admin_atual, obter_usuario_atual
 from ..coletores.steam_coletor import SteamColetor
@@ -940,9 +942,34 @@ PUBLICADORAS_RELEVANTES = (
     "plaion", "nacon", "dotemu", "humble games", "curve", "private division", "the arcade crew",
 )
 LIMITE_DESTAQUES_TOPO = 8
-_cache_destaques = {"momento": 0.0, "valor": None}
-_cache_brasil = {"momento": 0.0, "valor": None}
 _CACHE_DESTAQUES_SEGUNDOS = 600
+_CACHE_RESUMO_SEGUNDOS = 3600
+_CACHE_SECOES_SEGUNDOS = 120
+
+logger = logging.getLogger(__name__)
+
+# Caches da página inicial: nome -> (instante do cálculo, valor). Com o banco "frio"
+# esses cálculos levam segundos; por isso, além da validade, uma rotina em segundo
+# plano (aquecer_vitrine) os recalcula antes de vencerem, e a primeira visita do
+# dia já encontra tudo pronto.
+_caches_vitrine = {}
+_lock_aquecimento = threading.Lock()
+
+
+def _valor_em_cache(nome, validade, db, calcular):
+    entrada = _caches_vitrine.get(nome)
+    if entrada is not None and time.monotonic() - entrada[0] <= validade:
+        return entrada[1]
+    valor = calcular(db)
+    _caches_vitrine[nome] = (time.monotonic(), valor)
+    return valor
+
+
+def invalidar_cache_vitrine(*nomes):
+    """Descarta caches da vitrine (todos, se nenhum nome for informado) depois de
+    uma alteração feita pela curadoria ou por um voto da comunidade."""
+    for nome in nomes or list(_caches_vitrine):
+        _caches_vitrine.pop(nome, None)
 
 
 def _publicadora_relevante(jogo):
@@ -973,117 +1000,116 @@ def obter_destaques_topo(db: Session = Depends(get_db)):
     Só entram jogos em promoção ativa com algum sinal de relevância (nota da crítica,
     publicadora conhecida ou procura no DESCTRL); no máximo um por publicadora.
     """
-    if _cache_destaques["valor"] is None or time.monotonic() - _cache_destaques["momento"] > _CACHE_DESTAQUES_SEGUNDOS:
-        descontos = jogos_em_promocao(db)
-        candidatos = []
-        ids = list(descontos)
-        for inicio in range(0, len(ids), 5000):
-            candidatos += (
-                _consulta_catalogo_visivel(db)
-                .filter(Jogo.id.in_(ids[inicio:inicio + 5000]))
-                .filter(Jogo.steam_conteudo_adulto.is_(False))
-                .all()
-            )
-        relevantes = [
-            jogo for jogo in candidatos
-            if (jogo.steam_metacritic_score or 0) >= 70
-            or _publicadora_relevante(jogo)
-            or (jogo.visualizacoes or 0) >= 50
-        ]
-        relevantes.sort(key=lambda jogo: _relevancia_oferta(jogo, descontos.get(jogo.id)), reverse=True)
+    return _valor_em_cache("destaques", _CACHE_DESTAQUES_SEGUNDOS, db, _calcular_destaques)
 
-        escolhidos, publicadoras = [], set()
-        for jogo in relevantes:
-            chave = (jogo.publicadora or jogo.desenvolvedor or f"#{jogo.id}").split(",")[0].strip().lower()
-            if chave in publicadoras:
-                continue
-            publicadoras.add(chave)
-            escolhidos.append(jogo)
-            if len(escolhidos) >= LIMITE_DESTAQUES_TOPO:
-                break
 
-        precos = _precos_atuais_vitrine(db, escolhidos)
-        _cache_destaques["valor"] = [_serializar_jogo_vitrine(jogo, precos.get(jogo.id)) for jogo in escolhidos]
-        _cache_destaques["momento"] = time.monotonic()
-    return _cache_destaques["valor"]
+def _calcular_destaques(db: Session):
+    descontos = jogos_em_promocao(db)
+    candidatos = []
+    ids = list(descontos)
+    for inicio in range(0, len(ids), 5000):
+        candidatos += (
+            _consulta_catalogo_visivel(db)
+            .filter(Jogo.id.in_(ids[inicio:inicio + 5000]))
+            .filter(Jogo.steam_conteudo_adulto.is_(False))
+            .all()
+        )
+    relevantes = [
+        jogo for jogo in candidatos
+        if (jogo.steam_metacritic_score or 0) >= 70
+        or _publicadora_relevante(jogo)
+        or (jogo.visualizacoes or 0) >= 50
+    ]
+    relevantes.sort(key=lambda jogo: _relevancia_oferta(jogo, descontos.get(jogo.id)), reverse=True)
+
+    escolhidos, publicadoras = [], set()
+    for jogo in relevantes:
+        chave = (jogo.publicadora or jogo.desenvolvedor or f"#{jogo.id}").split(",")[0].strip().lower()
+        if chave in publicadoras:
+            continue
+        publicadoras.add(chave)
+        escolhidos.append(jogo)
+        if len(escolhidos) >= LIMITE_DESTAQUES_TOPO:
+            break
+
+    precos = _precos_atuais_vitrine(db, escolhidos)
+    return [_serializar_jogo_vitrine(jogo, precos.get(jogo.id)) for jogo in escolhidos]
 
 
 @router.get("/vitrine/brasil")
 def obter_panorama_brasil(db: Session = Depends(get_db)):
     """Números e atalhos da seção Brasil em jogo: quantos jogos nacionais existem no
     catálogo, quais estão em promoção agora e os estúdios com mais jogos."""
-    if _cache_brasil["valor"] is None or time.monotonic() - _cache_brasil["momento"] > _CACHE_DESTAQUES_SEGUNDOS:
-        brasileiros = _consulta_catalogo_visivel(db).filter(Jogo.eh_brasileiro.is_(True))
-        total = brasileiros.count()
+    return _valor_em_cache("brasil", _CACHE_DESTAQUES_SEGUNDOS, db, _calcular_brasil)
 
-        descontos = jogos_em_promocao(db)
-        em_promocao = brasileiros.filter(Jogo.id.in_(list(descontos) or [0])).all()
-        em_promocao.sort(key=lambda jogo: _relevancia_oferta(jogo, descontos.get(jogo.id)), reverse=True)
-        vitrine_promocao = em_promocao[:LIMITE_DESTAQUES_TOPO]
-        precos = _precos_atuais_vitrine(db, vitrine_promocao)
 
-        # Estúdios em destaque: os de jogos mais bem avaliados e mais procurados,
-        # não os que simplesmente lançaram mais títulos.
-        estudios = (
-            db.query(Jogo.desenvolvedor, func.count(Jogo.id).label("total"))
-            .filter(Jogo.id.in_(brasileiros.with_entities(Jogo.id)))
-            .filter(Jogo.desenvolvedor.isnot(None), Jogo.desenvolvedor != "")
-            .group_by(Jogo.desenvolvedor)
-            .order_by(
-                func.coalesce(func.max(Jogo.steam_metacritic_score), 0).desc(),
-                func.coalesce(func.sum(Jogo.visualizacoes), 0).desc(),
-                func.count(Jogo.id).desc(),
-            )
-            .limit(8)
-            .all()
+def _calcular_brasil(db: Session):
+    brasileiros = _consulta_catalogo_visivel(db).filter(Jogo.eh_brasileiro.is_(True))
+    total = brasileiros.count()
+
+    descontos = jogos_em_promocao(db)
+    em_promocao = brasileiros.filter(Jogo.id.in_(list(descontos) or [0])).all()
+    em_promocao.sort(key=lambda jogo: _relevancia_oferta(jogo, descontos.get(jogo.id)), reverse=True)
+    vitrine_promocao = em_promocao[:LIMITE_DESTAQUES_TOPO]
+    precos = _precos_atuais_vitrine(db, vitrine_promocao)
+
+    # Estúdios em destaque: os de jogos mais bem avaliados e mais procurados,
+    # não os que simplesmente lançaram mais títulos.
+    estudios = (
+        db.query(Jogo.desenvolvedor, func.count(Jogo.id).label("total"))
+        .filter(Jogo.id.in_(brasileiros.with_entities(Jogo.id)))
+        .filter(Jogo.desenvolvedor.isnot(None), Jogo.desenvolvedor != "")
+        .group_by(Jogo.desenvolvedor)
+        .order_by(
+            func.coalesce(func.max(Jogo.steam_metacritic_score), 0).desc(),
+            func.coalesce(func.sum(Jogo.visualizacoes), 0).desc(),
+            func.count(Jogo.id).desc(),
         )
-        total_estudios = (
-            db.query(func.count(func.distinct(Jogo.desenvolvedor)))
-            .filter(Jogo.id.in_(brasileiros.with_entities(Jogo.id)))
-            .filter(Jogo.desenvolvedor.isnot(None), Jogo.desenvolvedor != "")
-            .scalar()
-        )
-        _cache_brasil["valor"] = {
-            "jogos_catalogo": total,
-            "estudios_total": int(total_estudios or 0),
-            "jogos_em_promocao": len(em_promocao),
-            "estudios": [{"nome": nome, "jogos": int(qtd)} for nome, qtd in estudios],
-            "em_promocao": [_serializar_jogo_vitrine(jogo, precos.get(jogo.id)) for jogo in vitrine_promocao],
-        }
-        _cache_brasil["momento"] = time.monotonic()
-    return _cache_brasil["valor"]
+        .limit(8)
+        .all()
+    )
+    total_estudios = (
+        db.query(func.count(func.distinct(Jogo.desenvolvedor)))
+        .filter(Jogo.id.in_(brasileiros.with_entities(Jogo.id)))
+        .filter(Jogo.desenvolvedor.isnot(None), Jogo.desenvolvedor != "")
+        .scalar()
+    )
+    return {
+        "jogos_catalogo": total,
+        "estudios_total": int(total_estudios or 0),
+        "jogos_em_promocao": len(em_promocao),
+        "estudios": [{"nome": nome, "jogos": int(qtd)} for nome, qtd in estudios],
+        "em_promocao": [_serializar_jogo_vitrine(jogo, precos.get(jogo.id)) for jogo in vitrine_promocao],
+    }
 
 
 # Números públicos da página inicial; contar o catálogo é caro, então fica em cache.
-_cache_resumo = {"momento": 0.0, "valor": None}
-_CACHE_RESUMO_SEGUNDOS = 3600
-
-
 @router.get("/vitrine/resumo")
 def obter_resumo_catalogo(db: Session = Depends(get_db)):
     """Quantidade de jogos visíveis no catálogo e quantos estão em promoção."""
-    if _cache_resumo["valor"] is None or time.monotonic() - _cache_resumo["momento"] > _CACHE_RESUMO_SEGUNDOS:
-        visiveis = (
-            db.query(Jogo.id)
-            .outerjoin(AuditoriaConteudo, AuditoriaConteudo.jogo_id == Jogo.id)
-            .filter(
-                (AuditoriaConteudo.id.is_(None))
-                | (~AuditoriaConteudo.status.in_(["pendente", "excluido"]))
-            )
-            .filter(_jogo_visivel_catalogo())
+    return _valor_em_cache("resumo", _CACHE_RESUMO_SEGUNDOS, db, _calcular_resumo)
+
+
+def _calcular_resumo(db: Session):
+    visiveis = (
+        db.query(Jogo.id)
+        .outerjoin(AuditoriaConteudo, AuditoriaConteudo.jogo_id == Jogo.id)
+        .filter(
+            (AuditoriaConteudo.id.is_(None))
+            | (~AuditoriaConteudo.status.in_(["pendente", "excluido"]))
         )
-        total = visiveis.count()
-        ids_promocao = list(jogos_em_promocao(db))
-        em_promocao_visiveis = 0
-        for inicio in range(0, len(ids_promocao), 5000):
-            em_promocao_visiveis += visiveis.filter(Jogo.id.in_(ids_promocao[inicio:inicio + 5000])).count()
-        _cache_resumo["valor"] = {
-            "jogos_catalogo": total,
-            "jogos_em_promocao": em_promocao_visiveis,
-            "lojas": ["Steam", "Epic Games Store"],
-        }
-        _cache_resumo["momento"] = time.monotonic()
-    return _cache_resumo["valor"]
+        .filter(_jogo_visivel_catalogo())
+    )
+    total = visiveis.count()
+    ids_promocao = list(jogos_em_promocao(db))
+    em_promocao_visiveis = 0
+    for inicio in range(0, len(ids_promocao), 5000):
+        em_promocao_visiveis += visiveis.filter(Jogo.id.in_(ids_promocao[inicio:inicio + 5000])).count()
+    return {
+        "jogos_catalogo": total,
+        "jogos_em_promocao": em_promocao_visiveis,
+        "lojas": ["Steam", "Epic Games Store"],
+    }
 
 
 @router.get("/vitrine/secoes")
@@ -1093,6 +1119,10 @@ def obter_vitrine_secoes(db: Session = Depends(get_db)):
     Somente leitura: itens com promoção encerrada são ignorados aqui e
     removidos pela rotina diária (e ao abrir a vitrine na Curadoria).
     """
+    return _valor_em_cache("secoes", _CACHE_SECOES_SEGUNDOS, db, _calcular_secoes)
+
+
+def _calcular_secoes(db: Session):
     agora = datetime.now(timezone.utc)
     visiveis = (
         db.query(Jogo)
@@ -1184,6 +1214,38 @@ def obter_vitrine_secoes(db: Session = Depends(get_db)):
     }
 
 
+_CALCULOS_VITRINE = (
+    ("secoes", _CACHE_SECOES_SEGUNDOS, _calcular_secoes),
+    ("destaques", _CACHE_DESTAQUES_SEGUNDOS, _calcular_destaques),
+    ("brasil", _CACHE_DESTAQUES_SEGUNDOS, _calcular_brasil),
+    ("resumo", _CACHE_RESUMO_SEGUNDOS, _calcular_resumo),
+)
+
+
+def aquecer_vitrine():
+    """Recalcula os caches da página inicial que estão ausentes ou perto de vencer.
+
+    Chamada na inicialização da API e periodicamente por uma thread em segundo
+    plano (ver app.py). Uma falha num cálculo não impede os demais.
+    """
+    if not _lock_aquecimento.acquire(blocking=False):
+        return
+    try:
+        for nome, validade, calcular in _CALCULOS_VITRINE:
+            entrada = _caches_vitrine.get(nome)
+            if entrada is not None and time.monotonic() - entrada[0] < validade * 0.75:
+                continue
+            db = SessionLocal()
+            try:
+                _caches_vitrine[nome] = (time.monotonic(), calcular(db))
+            except Exception:
+                logger.exception("Falha ao aquecer o cache da vitrine '%s'.", nome)
+            finally:
+                db.close()
+    finally:
+        _lock_aquecimento.release()
+
+
 @router.put("/vitrine/recomendacao")
 def definir_recomendacao_vitrine(
     payload: RecomendacaoVitrinePayload,
@@ -1214,6 +1276,7 @@ def definir_recomendacao_vitrine(
         dados={"acao": "registrada", "recomendacoes": int(total)},
     ))
     db.commit()
+    invalidar_cache_vitrine("secoes")
     return {"mensagem": "Sua recomendação foi registrada.", "jogo_recomendado_id": jogo.id, "total_recomendacoes": int(total)}
 
 
@@ -1237,6 +1300,7 @@ def limpar_recomendacao_vitrine(
                 dados={"acao": "removida"},
             ))
     db.commit()
+    invalidar_cache_vitrine("secoes")
     return {"mensagem": "Sua recomendação foi removida."}
 
 

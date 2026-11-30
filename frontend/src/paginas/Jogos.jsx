@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import Cabecalho from '../componentes/Cabecalho'
 import CardJogo from '../componentes/CardJogo'
 import { useAuth } from '../contextos/AuthContext'
-import { API_JOGOS_URL, API_URL } from '../servicos/api'
+import { API_JOGOS_URL, API_URL, buscarComRetentativa } from '../servicos/api'
 import './Catalogo.css'
 
 function formatarPreco(preco, gratuito = false, plataformaDisponivel = false) {
@@ -255,8 +255,8 @@ function Jogos() {
   useEffect(() => {
     let ativo = true
     Promise.all([
-      fetch(`${API_JOGOS_URL}/vitrine/resumo`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`${API_JOGOS_URL}/vitrine/brasil`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      buscarComRetentativa(`${API_JOGOS_URL}/vitrine/resumo`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      buscarComRetentativa(`${API_JOGOS_URL}/vitrine/brasil`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([resumo, brasil]) => {
       if (!ativo) return
       setTotaisOrigem({
@@ -362,7 +362,7 @@ function Jogos() {
           ordenacao,
         })
 
-        const resposta = await fetch(
+        const resposta = await buscarComRetentativa(
           `${API_JOGOS_URL}/?${parametros.toString()}`,
           { signal: controller.signal }
         )

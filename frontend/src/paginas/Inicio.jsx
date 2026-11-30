@@ -4,7 +4,7 @@ import Cabecalho from '../componentes/Cabecalho'
 import CarrosselJogos from '../componentes/CarrosselJogos'
 import DestaqueInicio from '../componentes/DestaqueInicio'
 import VitrineBrasil from '../componentes/VitrineBrasil'
-import { API_JOGOS_URL } from '../servicos/api'
+import { API_JOGOS_URL, buscarComRetentativa } from '../servicos/api'
 
 const PASSOS_COMO_FUNCIONA = [
   ['Coletamos', 'Os preços da Steam e da Epic Games Store são consultados periodicamente e guardados num histórico.'],
@@ -18,15 +18,18 @@ function Inicio() {
   const [resumo, setResumo] = useState(null)
   const [destaques, setDestaques] = useState([])
   const [panoramaBrasil, setPanoramaBrasil] = useState(null)
+  const [erroVitrine, setErroVitrine] = useState(false)
+  const [versaoCarga, setVersaoCarga] = useState(0)
 
   useEffect(() => {
     let ativo = true
 
     async function carregarVitrine() {
       try {
-        const resposta = await fetch(`${API_JOGOS_URL}/vitrine/secoes`)
+        const resposta = await buscarComRetentativa(`${API_JOGOS_URL}/vitrine/secoes`)
         if (!resposta.ok) throw new Error('Não foi possível carregar a vitrine.')
         const dados = await resposta.json()
+        if (ativo) setErroVitrine(false)
         if (ativo) setSecoesVitrine({
           brasileiros: dados.brasileiros || [],
           comunidade: dados.comunidade || [],
@@ -35,6 +38,7 @@ function Inicio() {
         })
       } catch (erro) {
         console.error('Erro ao carregar as seções da vitrine:', erro)
+        if (ativo) setErroVitrine(true)
       } finally {
         if (ativo) setVitrineCarregada(true)
       }
@@ -43,7 +47,7 @@ function Inicio() {
     // Dados complementares: se falharem, a página continua com as seções principais.
     async function carregar(caminho, aplicar) {
       try {
-        const resposta = await fetch(`${API_JOGOS_URL}${caminho}`)
+        const resposta = await buscarComRetentativa(`${API_JOGOS_URL}${caminho}`)
         if (resposta.ok) {
           const dados = await resposta.json()
           if (ativo) aplicar(dados)
@@ -58,7 +62,13 @@ function Inicio() {
     carregar('/vitrine/destaques', (dados) => setDestaques(Array.isArray(dados) ? dados : []))
     carregar('/vitrine/brasil', setPanoramaBrasil)
     return () => { ativo = false }
-  }, [])
+  }, [versaoCarga])
+
+  function tentarNovamente() {
+    setErroVitrine(false)
+    setVitrineCarregada(false)
+    setVersaoCarga((versao) => versao + 1)
+  }
 
   // Topo: ofertas relevantes escolhidas automaticamente; na falta delas,
   // as oportunidades da curadoria e, por último, os jogos em alta.
@@ -71,6 +81,13 @@ function Inicio() {
 
       <main>
         <DestaqueInicio ofertas={ofertasDestaque} resumo={resumo} carregando={!vitrineCarregada} />
+
+        {erroVitrine && (
+          <div className="secao inicio-erro-carga" role="alert">
+            <p>Não conseguimos carregar as ofertas agora. Verifique sua conexão e tente novamente.</p>
+            <button type="button" onClick={tentarNovamente}>Tentar novamente</button>
+          </div>
+        )}
 
         <VitrineBrasil selecao={secoesVitrine.brasileiros} panorama={panoramaBrasil} />
 

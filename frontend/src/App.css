@@ -928,6 +928,40 @@
   padding: 64px 0;
 }
 
+/* Aviso quando a vitrine da página inicial não carregou nem após as retentativas. */
+.secao.inicio-erro-carga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 32px;
+  padding: 18px 22px;
+  border: 1px solid var(--borda-tema);
+  border-radius: 14px;
+  background: var(--fundo-card);
+  color: var(--texto);
+}
+
+.inicio-erro-carga p {
+  margin: 0;
+  color: var(--texto-secundario);
+}
+
+.inicio-erro-carga button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--roxo-tema);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.inicio-erro-carga button:hover {
+  background: var(--roxo-forte-tema);
+}
+
 .secao-catalogo + .secao-catalogo {
   padding-top: 8px;
 }

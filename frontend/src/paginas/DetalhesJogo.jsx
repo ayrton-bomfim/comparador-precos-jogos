@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Cabecalho from '../componentes/Cabecalho'
 import { buscarHistoricoJogo, buscarJogo } from '../servicos/jogos'
-import { API_JOGOS_URL } from '../servicos/api'
+import { API_JOGOS_URL, buscarComRetentativa } from '../servicos/api'
 import { API_BASE, useAuth } from '../contextos/AuthContext'
 import { useTema } from '../contextos/TemaContext'
 
@@ -1301,7 +1301,7 @@ function DetalhesJogo() {
         setHistorico(dadosHistorico)
 
         try {
-          const respostaDescricao = await fetch(
+          const respostaDescricao = await buscarComRetentativa(
             `${API_JOGOS_URL}/${id}/descricao`
           )
 
@@ -1323,7 +1323,7 @@ function DetalhesJogo() {
         }
 
         try {
-          const respostaMidia = await fetch(
+          const respostaMidia = await buscarComRetentativa(
             `${API_JOGOS_URL}/${id}/midia`
           )
 

@@ -2,6 +2,9 @@
 Módulo principal da API.
 Este módulo configura a aplicação FastAPI, registra os roteadores e define os endpoints de saúde.
 """
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -15,12 +18,34 @@ from .rotas import (
     conquistas, alertas_preco, notificacoes, seguranca_conta, feedback
 )
 
+# A cada minuto, recalcula os caches da página inicial que estão perto de vencer.
+# Assim nenhum visitante (nem o primeiro do dia) espera pelas consultas pesadas.
+_INTERVALO_AQUECIMENTO_SEGUNDOS = 60
+
+
+def _manter_vitrine_aquecida(parar: threading.Event):
+    while not parar.is_set():
+        jogos.aquecer_vitrine()
+        parar.wait(_INTERVALO_AQUECIMENTO_SEGUNDOS)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    parar = threading.Event()
+    threading.Thread(
+        target=_manter_vitrine_aquecida, args=(parar,), daemon=True, name="aquecer-vitrine"
+    ).start()
+    yield
+    parar.set()
+
+
 app = FastAPI(
     title="Comparador de Precos de Jogos",
     description="API para comparar precos de jogos na Steam e Epic Games Store",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

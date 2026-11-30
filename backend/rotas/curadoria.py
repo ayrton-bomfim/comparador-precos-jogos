@@ -23,7 +23,7 @@ from ..modelos import (
 )
 from ..seguranca.autenticacao import obter_admin_atual
 from ..servicos.promocoes import detalhes_promocao, estado_promocao, jogos_em_promocao, limpar_vitrine_encerrada
-from .jogos import _jogo_visivel_catalogo
+from .jogos import _jogo_visivel_catalogo, invalidar_cache_vitrine
 
 
 router = APIRouter(
@@ -1509,6 +1509,7 @@ def adicionar_jogos_vitrine(
         if adicionados:
             _renumerar_vitrine(db, ordem)
         db.commit()
+        invalidar_cache_vitrine("secoes")
         return {"adicionados": adicionados, "ignorados": ignorados}
     except HTTPException:
         db.rollback()
@@ -1537,6 +1538,7 @@ def mover_item_vitrine(
         ordem[posicao], ordem[destino] = ordem[destino], ordem[posicao]
         _renumerar_vitrine(db, ordem)
         db.commit()
+        invalidar_cache_vitrine("secoes")
     return {"ok": True, "id": item_id, "posicao": max(0, min(destino, len(ordem) - 1)) + 1}
 
 
@@ -1561,6 +1563,7 @@ def atualizar_item_vitrine(
             db.rollback()
             raise HTTPException(status_code=404, detail="Item da vitrine não encontrado.")
         db.commit()
+        invalidar_cache_vitrine("secoes")
         return {"ok": True, "id": item_id, **atualizacoes}
     except HTTPException:
         raise
@@ -1581,6 +1584,7 @@ def remover_item_vitrine(
             db.rollback()
             raise HTTPException(status_code=404, detail="Item da vitrine não encontrado.")
         db.commit()
+        invalidar_cache_vitrine("secoes")
         return {"ok": True, "id": item_id}
     except HTTPException:
         raise

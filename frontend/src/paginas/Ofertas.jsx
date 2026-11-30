@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Cabecalho from '../componentes/Cabecalho'
 import './Ofertas.css'
-import { API_JOGOS_URL } from '../servicos/api'
+import { API_JOGOS_URL, buscarComRetentativa } from '../servicos/api'
 import { API_BASE, useAuth } from '../contextos/AuthContext'
 
 const API = API_JOGOS_URL
@@ -3652,7 +3652,7 @@ function Ofertas() {
         if (jogoIdParametro) {
           // Acesso vindo da página de um jogo: busca apenas esse registro.
           const inicioJogo = performance.now()
-          const resposta = await fetch(`${API}/${encodeURIComponent(jogoIdParametro)}`)
+          const resposta = await buscarComRetentativa(`${API}/${encodeURIComponent(jogoIdParametro)}`)
           if (!resposta.ok) {
             throw new Error('Não foi possível carregar o jogo selecionado.')
           }
@@ -3664,7 +3664,7 @@ function Ofertas() {
           // da página inicial. O endpoint já ordena por quantidade de recomendações
           // e aplica os filtros de visibilidade e promoção ativa.
           const inicioJogos = performance.now()
-          const respostaVitrine = await fetch(`${API}/vitrine/secoes`)
+          const respostaVitrine = await buscarComRetentativa(`${API}/vitrine/secoes`)
           if (!respostaVitrine.ok) {
             throw new Error('Não foi possível carregar as recomendações da comunidade.')
           }
@@ -3680,7 +3680,7 @@ function Ofertas() {
 
           if (primeiroRecomendado?.id != null) {
             // Busca os detalhes completos usados pelo comparador e pelo histórico.
-            const respostaJogo = await fetch(`${API}/${encodeURIComponent(primeiroRecomendado.id)}`)
+            const respostaJogo = await buscarComRetentativa(`${API}/${encodeURIComponent(primeiroRecomendado.id)}`)
             if (!respostaJogo.ok) {
               throw new Error('Não foi possível carregar o jogo mais recomendado pela comunidade.')
             }
@@ -3734,7 +3734,7 @@ function Ofertas() {
       setErro('')
 
       try {
-        const resposta = await fetch(`${API}/${jogoSelecionado.id}/historico`)
+        const resposta = await buscarComRetentativa(`${API}/${jogoSelecionado.id}/historico`)
         if (!resposta.ok) {
           throw new Error('Não foi possível carregar o histórico deste jogo.')
         }
