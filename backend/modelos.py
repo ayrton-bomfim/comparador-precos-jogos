@@ -44,7 +44,9 @@ class Usuario(Base):
     email_verificado = Column(Boolean, nullable=False, default=False)
     # Preferências de notificação persistidas por conta.
     notificacao_email = Column(Boolean, nullable=False, default=False)
-    notificacao_site = Column(Boolean, nullable=False, default=False)
+    # Avisos no site vêm ligados: sem isso, alertas e conquistas não chegam a quem
+    # nunca abriu as configurações do perfil.
+    notificacao_site = Column(Boolean, nullable=False, default=True, server_default="true")
     notificacao_preferencias_configuradas = Column(Boolean, nullable=False, default=False)
     # Identificador estável fornecido pelo Google; NULL para contas convencionais.
     google_sub = Column(String(255), unique=True, nullable=True, index=True)

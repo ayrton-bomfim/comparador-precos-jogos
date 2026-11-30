@@ -99,6 +99,21 @@ def renderizar_alerta_preco(
 
     imagem = _imagem_opcional(imagem_jogo_url)
 
+    # Preço-alvo atingido sem promoção: não há desconto nem preço riscado a mostrar.
+    if desconto > 0 and anterior != atual:
+        bloco_desconto = f"""
+                          <p style="margin:0;color:#A78BFA;font-size:12px;
+                                    line-height:18px;font-weight:700;">
+                            {desconto:.0f}% de desconto
+                          </p>
+                          <p style="margin:5px 0 0;color:#A39CB5;
+                                    font-size:13px;line-height:19px;
+                                    text-decoration:line-through;">
+                            {anterior}
+                          </p>"""
+    else:
+        bloco_desconto = ""
+
     cards_html = f"""
           <tr>
             <td style="padding:20px 32px 8px;">
@@ -134,16 +149,7 @@ def renderizar_alerta_preco(
                            cellpadding="0" border="0"
                            style="margin-top:18px;border-top:1px solid #30264B;">
                       <tr>
-                        <td style="padding-top:15px;">
-                          <p style="margin:0;color:#A78BFA;font-size:12px;
-                                    line-height:18px;font-weight:700;">
-                            {desconto:g}% de desconto
-                          </p>
-                          <p style="margin:5px 0 0;color:#A39CB5;
-                                    font-size:13px;line-height:19px;
-                                    text-decoration:line-through;">
-                            {anterior}
-                          </p>
+                        <td style="padding-top:15px;">{bloco_desconto}
                           <p style="margin:0;color:#FFFFFF;font-size:29px;
                                     line-height:37px;font-weight:800;">
                             {atual}
@@ -186,18 +192,4 @@ def renderizar_alerta_preco(
     }
 
     html_template = Template(_TEMPLATE_PATH.read_text(encoding="utf-8"))
-
-    # O template atual ainda possui um link de descadastro, mas não existe
-    # mecanismo de descadastro individual implementado. Removemos esse link
-    # do HTML em vez de apresentar uma ação que não funciona.
-    html_base = html_template.safe_substitute(
-        {**valores, "descadastrar_url": url_preferencias}
-    )
-
-    html_base = html_base.replace(
-        '&nbsp;┬À&nbsp;\n'
-        '                <a href="$descadastrar_url" style="color:#C4B5FD; text-decoration:underline;">Parar de receber alertas por e-mail</a>',
-        "",
-    )
-
-    return html_base
+    return html_template.safe_substitute(valores)

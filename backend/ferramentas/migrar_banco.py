@@ -113,6 +113,24 @@ MIGRACOES = [
         ) AS s;
         """,
     ),
+    (
+        "2026-11-30: avisos no site ligados por padrão e alertas sem favorito removidos",
+        # Contas que nunca mexeram nas preferências ficavam com os avisos no site
+        # desligados (só eram ligados quando o usuário abria o Perfil). Quem já
+        # escolheu (notificacao_preferencias_configuradas) não é alterado.
+        # Alertas de jogos que saíram dos favoritos não aparecem mais em lugar
+        # nenhum do site; agora a remoção do favorito também apaga o alerta.
+        """
+        ALTER TABLE usuarios ALTER COLUMN notificacao_site SET DEFAULT TRUE;
+        UPDATE usuarios SET notificacao_site = TRUE
+        WHERE NOT notificacao_preferencias_configuradas AND NOT notificacao_site;
+        DELETE FROM alertas_preco a
+        WHERE NOT EXISTS (
+            SELECT 1 FROM favoritos f
+            WHERE f.usuario_id = a.usuario_id AND f.jogo_id = a.jogo_id
+        );
+        """,
+    ),
 ]
 
 

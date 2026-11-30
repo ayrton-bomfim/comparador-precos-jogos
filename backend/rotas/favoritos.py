@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from ..banco_dados import get_db
-from ..modelos import Conquista, Favorito, HistoricoFavorito, Jogo, HistoricoPreco
+from ..modelos import AlertaPreco, Conquista, Favorito, HistoricoFavorito, Jogo, HistoricoPreco
 from ..seguranca.autenticacao import obter_usuario_atual
 from .conquistas import garantir_catalogo, desbloquear
 
@@ -262,5 +262,10 @@ def remover_favorito(jogo_id: int, db: Session = Depends(get_db), usuario=Depend
     )
     if favorito:
         db.delete(favorito)
+        # O alerta de preço só é configurável a partir dos favoritos; sem o
+        # favorito ele ficaria ativo e invisível para o usuário.
+        db.query(AlertaPreco).filter(
+            AlertaPreco.usuario_id == usuario.id, AlertaPreco.jogo_id == jogo_id
+        ).delete(synchronize_session=False)
         db.commit()
     return {"ok": True, "favorito": False}

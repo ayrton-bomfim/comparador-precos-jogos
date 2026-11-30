@@ -48,17 +48,8 @@ function Perfil() {
   const [nomesRecuperaveis, setNomesRecuperaveis] = useState([])
   const [carregandoNomes, setCarregandoNomes] = useState(false)
   const [recuperandoId, setRecuperandoId] = useState(null)
-  const [preferenciasNotificacao, setPreferenciasNotificacao] = useState(() => {
-    try {
-      const salvas = JSON.parse(localStorage.getItem('desctrl-preferencias-notificacao') || '{}')
-      return {
-        email: Boolean(salvas.email),
-        site: Object.prototype.hasOwnProperty.call(salvas, 'site') ? Boolean(salvas.site) : true,
-      }
-    } catch {
-      return { email: false, site: true }
-    }
-  })
+  // A conta é a fonte das preferências; estes valores só aparecem até a resposta chegar.
+  const [preferenciasNotificacao, setPreferenciasNotificacao] = useState({ email: false, site: true })
   const [preferenciasNotificacaoCarregadas, setPreferenciasNotificacaoCarregadas] = useState(false)
   const [erroPreferenciasNotificacao, setErroPreferenciasNotificacao] = useState('')
   const [notificacoes, setNotificacoes] = useState([])
@@ -316,28 +307,7 @@ function Perfil() {
         })
         const dados = await resposta.json().catch(() => ({}))
         if (!resposta.ok) throw new Error(dados.detail || 'Não foi possível carregar as preferências de notificação.')
-
-        if (!dados.configuradas) {
-          // Migra uma única vez as preferências antigas deste navegador para a conta.
-          let antigas = { email: false, site: true }
-          try {
-            const salvas = JSON.parse(localStorage.getItem('desctrl-preferencias-notificacao') || '{}')
-            antigas = {
-              email: Boolean(salvas.email),
-              site: Object.prototype.hasOwnProperty.call(salvas, 'site') ? Boolean(salvas.site) : true,
-            }
-          } catch { /* Mantém os valores padrão, com notificações no site ativas. */ }
-          const migracao = await fetch(`${API_BASE}/api/alertas-preco/preferencias`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ email: antigas.email && emailVerificado, site: antigas.site }),
-          })
-          const resultadoMigracao = await migracao.json().catch(() => ({}))
-          if (!migracao.ok) throw new Error(resultadoMigracao.detail || 'Não foi possível migrar as preferências antigas.')
-          if (!cancelado) setPreferenciasNotificacao({ email: Boolean(resultadoMigracao.email), site: Boolean(resultadoMigracao.site) })
-        } else if (!cancelado) {
-          setPreferenciasNotificacao({ email: Boolean(dados.email), site: Boolean(dados.site) })
-        }
+        if (!cancelado) setPreferenciasNotificacao({ email: Boolean(dados.email), site: Boolean(dados.site) })
       } catch (erro) {
         if (!cancelado) setErroPreferenciasNotificacao(erro.message || 'Falha ao carregar as preferências.')
       } finally {

@@ -48,6 +48,8 @@ export default function Favoritos() {
   const [rascunhoAlerta, setRascunhoAlerta] = useState(null)
   const [salvandoAlerta, setSalvandoAlerta] = useState(false)
   const [erroAlerta, setErroAlerta] = useState('')
+  // Canais de aviso ligados na conta; null enquanto não foram carregados.
+  const [preferenciasAviso, setPreferenciasAviso] = useState(null)
   const requisicaoAtual = useRef(0)
   const favoritosCarregadosRef = useRef(false)
 
@@ -96,12 +98,16 @@ export default function Favoritos() {
     if (!token || !autenticado || authCarregando) {
       // Limpa alertas ao sair da sessão.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setAlertasPreco({}); return
+      setAlertasPreco({}); setPreferenciasAviso(null); return
     }
     let ativo = true
     fetch(`${API_URL}/api/alertas-preco`, { headers: { Authorization: `Bearer ${token}` } })
       .then(async r => { if (!r.ok) throw new Error('Falha ao carregar alertas'); return r.json() })
       .then(d => { if (ativo) { const mapa = {}; for (const a of (d.alertas || [])) mapa[a.jogo_id] = a; setAlertasPreco(mapa) } })
+      .catch(() => {})
+    fetch(`${API_URL}/api/alertas-preco/preferencias`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async r => { if (!r.ok) throw new Error('Falha ao carregar preferências'); return r.json() })
+      .then(d => { if (ativo) setPreferenciasAviso({ site: Boolean(d.site), email: Boolean(d.email && d.email_verificado) }) })
       .catch(() => {})
     return () => { ativo = false }
   }, [token, autenticado, authCarregando])
@@ -131,6 +137,11 @@ export default function Favoritos() {
     } catch (e) { setErroAlerta(e.message || 'Falha ao salvar o alerta.') }
     finally { setSalvandoAlerta(false) }
   }
+
+  // Por onde o alerta vai chegar: sem nenhum canal ligado, ele é salvo mas não avisa ninguém.
+  const canaisAviso = preferenciasAviso
+    ? [...(preferenciasAviso.site ? ['no site'] : []), ...(preferenciasAviso.email ? ['por e-mail'] : [])]
+    : null
 
   const remover = (jogo) => {
     if (!jogo || removendo !== null) return
@@ -334,6 +345,9 @@ export default function Favoritos() {
           <div className="favoritos-modal-icone favoritos-modal-alerta-icone" aria-hidden="true">🔔</div>
           <h2 id="alerta-preco-titulo">Alerta de preço</h2>
           <p className="alerta-preco-jogo"><strong>{jogoConfigurandoAlerta.nome}</strong></p>
+          {rascunhoAlerta.ativo && canaisAviso && (canaisAviso.length
+            ? <div className="alerta-preco-canais">Você será avisado {canaisAviso.join(' e ')}.</div>
+            : <div className="alerta-preco-canais alerta-preco-canais-desligados" role="note"><strong>Nenhum canal de aviso está ligado</strong><small>O alerta fica salvo, mas só chega até você depois que você ligar os avisos no site ou por e-mail.</small><Link to="/perfil?aba=configuracoes">Ligar avisos no perfil</Link></div>)}
           <label className="alerta-preco-ativacao"><input type="checkbox" checked={rascunhoAlerta.ativo} onChange={e => setRascunhoAlerta(a => ({ ...a, ativo: e.target.checked }))} /><span><strong>Manter alerta ativado</strong><small>Você pode pausar sem perder as configurações.</small></span></label>
           <div className="alerta-preco-grupo"><span className="alerta-preco-rotulo">Lojas monitoradas</span><div className="alerta-preco-lojas">
             {jogoConfigurandoAlerta.steam_id && <label className={rascunhoAlerta.lojas.includes('steam') ? 'selecionada' : ''}><input type="checkbox" checked={rascunhoAlerta.lojas.includes('steam')} onChange={() => alternarLojaAlerta('steam')} /> Steam</label>}

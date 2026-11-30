@@ -34,9 +34,11 @@ _PLATAFORMA = """
 
 _SQL_ULTIMOS = text(f"""
     SELECT DISTINCT ON (jogo_id, plataforma_norm)
-        jogo_id, plataforma_norm, desconto, promocao_fim, data_coleta
+        jogo_id, plataforma_norm, preco_atual, preco_sem_desconto,
+        desconto, promocao_fim, data_coleta
     FROM (
         SELECT jogo_id, {_PLATAFORMA} AS plataforma_norm,
+               preco_atual, preco_sem_desconto,
                desconto, promocao_fim, data_coleta, id
         FROM historico_precos
         WHERE jogo_id IN :ids
@@ -68,17 +70,45 @@ def lojas_em_dia(db, agora=None):
     return {plataforma: bool(ultima and ultima >= limite) for plataforma, ultima in _cache_frescor["valor"].items()}
 
 
+def _ids_validos(jogo_ids):
+    return sorted({int(jogo_id) for jogo_id in jogo_ids if jogo_id is not None})
+
+
+def _ultimos_registros(db, ids):
+    """{jogo_id: [registro mais recente de cada loja]}."""
+    registros = {}
+    for linha in db.execute(_SQL_ULTIMOS, {"ids": ids}).mappings():
+        registros.setdefault(int(linha["jogo_id"]), []).append(linha)
+    return registros
+
+
+def _estado_loja(linha, em_dia, agora):
+    """Estado da promoção numa loja, a partir do registro mais recente dela.
+
+    - "inativa": preço cheio;
+    - "encerrada": havia desconto, mas a data de fim já passou;
+    - "ativa": desconto com fim futuro, ou sem data de fim numa loja em dia;
+    - "desconhecida": desconto sem data de fim numa loja com coleta atrasada.
+    """
+    if int(linha["desconto"] or 0) <= 0:
+        return "inativa"
+    fim = _utc(linha["promocao_fim"])
+    if fim is not None and fim <= agora:
+        return "encerrada"
+    if fim is not None or em_dia.get(linha["plataforma_norm"], False):
+        return "ativa"
+    return "desconhecida"
+
+
 def detalhes_promocao(db, jogo_ids, agora=None):
     """Retorna {jogo_id: {"estado": ..., "desconto": maior desconto vigente}}."""
     agora = agora or datetime.now(timezone.utc)
-    ids = sorted({int(jogo_id) for jogo_id in jogo_ids if jogo_id is not None})
+    ids = _ids_validos(jogo_ids)
     if not ids:
         return {}
 
     em_dia = lojas_em_dia(db, agora)
-    registros = {}
-    for linha in db.execute(_SQL_ULTIMOS, {"ids": ids}).mappings():
-        registros.setdefault(int(linha["jogo_id"]), []).append(linha)
+    registros = _ultimos_registros(db, ids)
 
     resultado = {}
     for jogo_id in ids:
@@ -87,20 +117,60 @@ def detalhes_promocao(db, jogo_ids, agora=None):
             resultado[jogo_id] = {"estado": "desconhecida", "desconto": 0}
             continue
 
-        estado, desconto_vigente = "inativa", 0
+        estados = [(_estado_loja(linha, em_dia, agora), int(linha["desconto"] or 0)) for linha in linhas]
+        descontos_ativos = [desconto for estado, desconto in estados if estado == "ativa"]
+        if descontos_ativos:
+            resultado[jogo_id] = {"estado": "ativa", "desconto": max(descontos_ativos)}
+        elif any(estado == "desconhecida" for estado, _ in estados):
+            resultado[jogo_id] = {"estado": "desconhecida", "desconto": 0}
+        else:
+            resultado[jogo_id] = {"estado": "inativa", "desconto": 0}
+    return resultado
+
+
+def precos_vigentes(db, jogo_ids, agora=None):
+    """Preço que vale agora em cada loja, pela mesma regra das promoções.
+
+    Retorna {jogo_id: {loja: dados}}, só com as lojas que têm histórico, onde
+    dados traz:
+    - "estado": estado da promoção na loja (ver _estado_loja);
+    - "preco": preço vigente, ou None quando não dá para confiar no registro
+      (promoção de validade desconhecida, ou preço cheio numa loja cuja coleta
+      está atrasada);
+    - "preco_base": preço sem desconto, quando conhecido;
+    - "desconto": desconto vigente (0 fora de promoção ativa);
+    - "data_coleta": quando o registro foi gravado.
+    """
+    agora = agora or datetime.now(timezone.utc)
+    ids = _ids_validos(jogo_ids)
+    if not ids:
+        return {}
+
+    em_dia = lojas_em_dia(db, agora)
+    resultado = {}
+    for jogo_id, linhas in _ultimos_registros(db, ids).items():
         for linha in linhas:
-            desconto = int(linha["desconto"] or 0)
-            if desconto <= 0:
-                continue
-            fim = _utc(linha["promocao_fim"])
-            if fim is not None and fim <= agora:
-                continue  # promoção com fim confirmado no passado
-            if fim is not None or em_dia.get(linha["plataforma_norm"], False):
-                estado = "ativa"
-                desconto_vigente = max(desconto_vigente, desconto)
-            elif estado != "ativa":
-                estado = "desconhecida"
-        resultado[jogo_id] = {"estado": estado, "desconto": desconto_vigente}
+            loja = linha["plataforma_norm"]
+            estado = _estado_loja(linha, em_dia, agora)
+            preco_base = linha["preco_sem_desconto"]
+            desconto = 0
+            if estado == "ativa":
+                preco, desconto = linha["preco_atual"], int(linha["desconto"] or 0)
+            elif estado == "encerrada":
+                # A promoção acabou e a loja ainda não registrou a volta ao preço cheio.
+                preco = preco_base
+            elif estado == "inativa" and em_dia.get(loja, False):
+                preco = linha["preco_atual"]
+                preco_base = preco_base or preco
+            else:
+                preco = None
+            resultado.setdefault(jogo_id, {})[loja] = {
+                "estado": estado,
+                "preco": preco,
+                "preco_base": preco_base,
+                "desconto": desconto,
+                "data_coleta": linha["data_coleta"],
+            }
     return resultado
 
 

@@ -445,6 +445,13 @@
   .pagina-favoritos .favorito-acoes a { min-height: 35px; padding: 0 9px; font-size: .78rem; }
 }
 
+/* A página e o rodapé recebem o mesmo z-index (".app > *" no App.css) e o rodapé,
+   por vir depois, cobria a parte de baixo das janelas, inclusive o botão de salvar.
+   Com uma janela aberta, a página sobe acima do rodapé (o cabeçalho continua acima). */
+.app.pagina-favoritos:has(.favoritos-modal-overlay, .favoritos-camada-filtros) {
+  z-index: 2;
+}
+
 /* Modal de confirmação para remover jogos dos favoritos. */
 .pagina-favoritos .favoritos-modal-overlay {
   position: fixed;
@@ -697,6 +704,12 @@
 .pagina-favoritos .alerta-preco-campo-valor{box-sizing:border-box;width:100%;min-height:42px;padding:0 12px;border:1px solid var(--fav-borda-forte);border-radius:9px;background:var(--fav-card);color:var(--fav-texto);font:inherit}
 .pagina-favoritos .alerta-preco-erro{margin-top:14px!important;padding:10px 12px;border-radius:9px;border:1px solid #ef4444;background:color-mix(in srgb,#ef4444 10%,var(--fav-card));color:var(--fav-texto)!important;font-size:.82rem!important}
 .pagina-favoritos .favoritos-modal-alerta-salvar{background:var(--fav-roxo);border-color:var(--fav-roxo)}
+/* Por onde o alerta vai chegar (ou aviso de que nenhum canal está ligado). */
+.pagina-favoritos .alerta-preco-canais{margin-top:4px;color:var(--fav-secundario);font-size:.8rem;line-height:1.45}
+.pagina-favoritos .alerta-preco-canais-desligados{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px;padding:11px 12px;border:1px solid color-mix(in srgb,#f59e0b 55%,var(--fav-borda));border-radius:10px;background:color-mix(in srgb,#f59e0b 10%,var(--fav-card));color:var(--fav-texto)}
+.pagina-favoritos .alerta-preco-canais-desligados strong{font-size:.84rem}
+.pagina-favoritos .alerta-preco-canais-desligados small{color:var(--fav-secundario);font-size:.76rem;line-height:1.45}
+.pagina-favoritos .alerta-preco-canais-desligados a{color:var(--fav-roxo-texto);font-size:.8rem;font-weight:800}
 @media(max-width:480px){.pagina-favoritos .alerta-preco-lojas{grid-template-columns:1fr}.pagina-favoritos .favorito-acoes .favorito-acao-alerta{padding:0 9px;font-size:.76rem}}
 
 
@@ -725,8 +738,10 @@
 .pagina-favoritos .favoritos-modal-alerta .alerta-preco-valor-cabecalho strong { font-size: 1.2rem; }
 .pagina-favoritos .favoritos-modal-alerta .favoritos-modal-acoes { margin-top: 18px; }
 @media (min-height: 760px) {
+  /* Sem rolagem interna: a janela cresce com o conteúdo e a camada escura rola.
+     Com altura máxima e overflow visível, o conteúdo vazava para fora da caixa. */
   .pagina-favoritos .favoritos-modal-alerta {
-    max-height: calc(100vh - 56px);
+    max-height: none;
     overflow-y: visible;
   }
 }
