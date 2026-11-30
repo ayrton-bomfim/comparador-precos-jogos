@@ -140,11 +140,15 @@ def autenticar_usuario(
     return usuario
 
 
-async def obter_usuario_atual(
+def obter_usuario_atual(
     token: Annotated[str, Depends(oauth2_scheme)],
     db: Session = Depends(get_db),
 ) -> Usuario:
-    """Valida o JWT e carrega o usuário atual do banco."""
+    """Valida o JWT e carrega o usuário atual do banco.
+
+    Síncrona de propósito: consulta o banco a cada requisição autenticada, e o
+    FastAPI executa dependências síncronas numa thread, sem travar as demais.
+    """
     erro = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Não autenticado.",

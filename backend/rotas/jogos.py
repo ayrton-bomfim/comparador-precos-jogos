@@ -1413,10 +1413,39 @@ def _descricao_valida(descricao):
     return valor and valor.upper() not in {"N/A", "NÃO INFORMADO"}
 
 
+# Descrições lidas da Steam: steam_id -> (vence_em, descrição ou None). Assim cada visita à
+# página de um jogo não consulta a Steam de novo, e uma falha não se repete a cada visita.
+_DESCRICAO_STEAM_SEGUNDOS = 12 * 3600
+_DESCRICAO_STEAM_FALHA_SEGUNDOS = 600
+_DESCRICAO_STEAM_MAXIMO = 2000
+_cache_descricao_steam = {}
+_lock_descricao_steam = threading.Lock()
+
+
+def _descricao_steam_atual(steam_id):
+    with _lock_descricao_steam:
+        entrada = _cache_descricao_steam.get(steam_id)
+    if entrada is not None and time.monotonic() < entrada[0]:
+        return entrada[1]
+
+    descricao = SteamColetor().buscar_descricao(steam_id)
+    validade = _DESCRICAO_STEAM_SEGUNDOS if descricao else _DESCRICAO_STEAM_FALHA_SEGUNDOS
+    with _lock_descricao_steam:
+        _cache_descricao_steam.pop(steam_id, None)
+        while len(_cache_descricao_steam) >= _DESCRICAO_STEAM_MAXIMO:
+            # Descarta a entrada mais antiga (o dicionário mantém a ordem de inserção).
+            _cache_descricao_steam.pop(next(iter(_cache_descricao_steam)))
+        _cache_descricao_steam[steam_id] = (time.monotonic() + validade, descricao)
+    return descricao
+
+
 @router.get("/{jogo_id}/descricao")
-async def obter_descricao(jogo_id: int, db: Session = Depends(get_db)):
+def obter_descricao(jogo_id: int, db: Session = Depends(get_db)):
     """
     Obtém a descrição atual da Steam e usa o banco como fallback.
+
+    É síncrona de propósito: o FastAPI a executa numa thread, e a espera pela
+    Steam não segura as demais requisições.
     """
     jogo = (
         db.query(Jogo)
@@ -1439,12 +1468,14 @@ async def obter_descricao(jogo_id: int, db: Session = Depends(get_db)):
         descricao_fallback = None
         fonte_fallback = None
 
-    # Fonte principal: Steam em tempo real.
-    if jogo.steam_id:
+    steam_id = str(jogo.steam_id) if jogo.steam_id else None
+    # Encerra a leitura e devolve a conexão ao pool antes de esperar pela Steam.
+    db.rollback()
+
+    # Fonte principal: Steam (consulta curta, guardada em cache por algumas horas).
+    if steam_id:
         try:
-            coletor = SteamColetor()
-            dados_steam = await coletor.coletar_jogo(jogo.steam_id)
-            descricao_steam = dados_steam.get("descricao")
+            descricao_steam = _descricao_steam_atual(steam_id)
 
             if _descricao_valida(descricao_steam):
                 return {

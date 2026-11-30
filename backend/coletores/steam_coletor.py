@@ -889,6 +889,35 @@ class SteamColetor(ColetorBase):
                 "erro": f"Erro inesperado: {erro}",
             }
 
+    def buscar_descricao(self, jogo_id, timeout=(3, 6)):
+        """Descrição do jogo pelo appdetails, numa única consulta curta.
+
+        Feita para as rotas da API. Ao contrário de coletar_jogo, não passa pelo
+        GetItems (que espera até 60 s entre tentativas quando a Steam responde 429),
+        não tenta de novo e não abre navegador quando falta preço. Devolve None se a
+        Steam falhar ou não trouxer texto.
+        """
+        url = f"{self.api_base}/appdetails?appids={jogo_id}&l=portuguese&cc=br"
+        try:
+            resposta = requests.get(url, timeout=timeout)
+            resposta.raise_for_status()
+            corpo = resposta.json()
+        except (requests.exceptions.RequestException, ValueError):
+            return None
+
+        # A Steam às vezes responde "null" ou {"<appid>": {"success": false}}.
+        registro = next(iter(corpo.values()), None) if isinstance(corpo, dict) else None
+        dados = registro.get("data") if isinstance(registro, dict) and registro.get("success") else None
+        if not isinstance(dados, dict):
+            return None
+
+        descricao = self._limpar_descricao(
+            dados.get("about_the_game")
+            or dados.get("detailed_description")
+            or dados.get("short_description")
+        )
+        return None if descricao == "N/A" else descricao
+
     async def coletar_precos_lote(self, jogos_ids):
         """Consulta preços e promoções em lote e retorna por AppID."""
         return await asyncio.to_thread(

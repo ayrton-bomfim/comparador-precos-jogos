@@ -5,15 +5,19 @@ Resolve o identificador recebido para o registro do catálogo antes de chamar
 os coletores, evitando confundir o ID interno do DESCTRL com o AppID da Steam.
 """
 
+import asyncio
 import logging
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..banco_dados import get_db
-from ..modelos import Jogo
+from ..modelos import Jogo, Usuario
 from ..coletores.steam_coletor import SteamColetor
 from ..coletores.epic_coletor import EpicColetor
+from ..seguranca.autenticacao import obter_admin_atual
+from ..seguranca.rate_limit import limiter
 
 
 logger = logging.getLogger(__name__)
@@ -58,16 +62,28 @@ def _epic_retornou_verificacao(dados: dict) -> bool:
 
 
 @router.get("/{jogo_identificador}")
-async def comparar_preco(
+@limiter.limit("10/minute")
+def comparar_preco(
+    request: Request,
     jogo_identificador: str,
+    _admin: Annotated[Usuario, Depends(obter_admin_atual)],
     db: Session = Depends(get_db),
 ):
     """
-    Compara os preços de um jogo nas duas plataformas.
+    Compara os preços de um jogo nas duas plataformas, consultando as lojas na hora.
 
     O identificador pode ser o ID interno do DESCTRL, o AppID da Steam,
     um epic_id cadastrado ou um slug da Epic.
+
+    Restrita a administradores e com limite de chamadas, porque os coletores podem abrir
+    um navegador (Playwright) e fazem chamadas bloqueantes às lojas. Pelo mesmo motivo a
+    rota é síncrona e roda a coleta num laço de eventos próprio, dentro da thread em que o
+    FastAPI a executa, sem segurar o resto da API.
     """
+    return asyncio.run(_comparar_preco(jogo_identificador, db))
+
+
+async def _comparar_preco(jogo_identificador: str, db: Session):
     identificador = jogo_identificador.strip()
     if not identificador:
         raise HTTPException(status_code=400, detail="Identificador do jogo vazio.")

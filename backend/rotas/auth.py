@@ -30,6 +30,9 @@ from ..seguranca.autenticacao import (
 
 
 router = APIRouter(prefix="/api/auth", tags=["autenticacao"])
+# As rotas são síncronas (def): usam o banco síncrono, o scrypt, o envio de e-mail e a
+# verificação do Google. O FastAPI as executa em threads; com async def, cada uma
+# travaria todas as outras requisições enquanto roda.
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +168,7 @@ def _username_em_uso_ou_reservado(
 
 @router.get("/username-disponivel", response_model=DisponibilidadeUsernameResposta)
 @limiter.limit("30/minute")
-async def verificar_username_disponivel(
+def verificar_username_disponivel(
     request: Request,
     username: str,
     db: Session = Depends(get_db),
@@ -202,7 +205,7 @@ async def verificar_username_disponivel(
 
 @router.post("/cadastro", response_model=CadastroResposta, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/hour")
-async def cadastrar_usuario(
+def cadastrar_usuario(
     request: Request,
     dados: CadastroRequisicao,
     db: Session = Depends(get_db),
@@ -301,7 +304,7 @@ async def cadastrar_usuario(
 
 
 @router.put("/username", response_model=AlterarUsernameResposta)
-async def alterar_username(
+def alterar_username(
     dados: AlterarUsernameRequisicao,
     usuario: Usuario = Depends(obter_usuario_atual),
     db: Session = Depends(get_db),
@@ -354,7 +357,7 @@ async def alterar_username(
 
 
 @router.get("/username-recuperaveis", response_model=list[NomeRecuperavelResposta])
-async def listar_usernames_recuperaveis(
+def listar_usernames_recuperaveis(
     usuario: Usuario = Depends(obter_usuario_atual),
     db: Session = Depends(get_db),
 ):
@@ -374,7 +377,7 @@ async def listar_usernames_recuperaveis(
 
 
 @router.post("/username/recuperar", response_model=RecuperarUsernameResposta)
-async def recuperar_username(
+def recuperar_username(
     dados: RecuperarUsernameRequisicao,
     usuario: Usuario = Depends(obter_usuario_atual),
     db: Session = Depends(get_db),
@@ -445,7 +448,7 @@ async def recuperar_username(
 
 @router.post("/login", response_model=TokenResposta)
 @limiter.limit("10/minute")
-async def login(
+def login(
     request: Request,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Session = Depends(get_db),
@@ -494,7 +497,7 @@ def _username_google_disponivel(db: Session, base_username: str) -> str:
 
 @router.post("/google")
 @limiter.limit("10/minute")
-async def login_google(
+def login_google(
     request: Request,
     dados: GoogleLoginRequisicao,
     db: Session = Depends(get_db),
@@ -570,7 +573,7 @@ async def login_google(
 
 @router.post("/google/cadastro", response_model=TokenResposta, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/hour")
-async def cadastrar_com_google(
+def cadastrar_com_google(
     request: Request,
     dados: GoogleCadastroRequisicao,
     db: Session = Depends(get_db),
@@ -665,7 +668,7 @@ async def cadastrar_com_google(
 
 
 @router.post("/google/vincular")
-async def vincular_conta_google(
+def vincular_conta_google(
     dados: GoogleLoginRequisicao,
     usuario: Usuario = Depends(obter_usuario_atual),
     db: Session = Depends(get_db),
@@ -739,7 +742,7 @@ async def vincular_conta_google(
 
 
 @router.get("/me", response_model=UsuarioResposta)
-async def meu_usuario(
+def meu_usuario(
     usuario: Usuario = Depends(obter_usuario_atual),
 ):
     """Retorna os dados do usuário autenticado, sem a senha."""
@@ -754,7 +757,7 @@ async def meu_usuario(
     )
 
 @router.post("/session/refresh", response_model=TokenResposta)
-async def renovar_sessao(
+def renovar_sessao(
     usuario: Usuario = Depends(obter_usuario_atual),
     db: Session = Depends(get_db),
 ):
