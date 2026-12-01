@@ -1,0 +1,479 @@
+/* Área de jogos de console (PlayStation). Usa as variáveis de tema de App.css. */
+
+.app {
+  --ps-azul: #0070d1;
+  --ps-azul-escuro: #00439c;
+  --ps-plus: #946a00;
+}
+
+.app.tema-escuro {
+  --ps-plus: #e0b030;
+}
+
+@media (prefers-color-scheme: dark) {
+  .app.tema-sistema {
+    --ps-plus: #e0b030;
+  }
+}
+
+/* ---------- Selos de plataforma ---------- */
+
+.console-plataformas {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.console-selo-plataforma {
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: var(--ps-azul-escuro);
+}
+
+.console-selo-ps5 {
+  background: var(--ps-azul);
+}
+
+/* ---------- Card ---------- */
+
+.card-console {
+  display: block;
+  color: inherit;
+}
+
+.app.tema-escuro .card-console,
+.app.tema-sistema .card-console {
+  background: var(--fundo-card);
+  border-color: var(--borda-tema);
+}
+
+.card-console .conteudo-card h3 {
+  display: -webkit-box;
+  min-height: 44px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* No carrossel da página inicial os cards ficam com a mesma altura. */
+.item-carrossel > .card-console {
+  height: 100%;
+}
+
+.console-card-preco-principal {
+  flex-wrap: wrap;
+}
+
+.console-rotulo-loja {
+  white-space: nowrap;
+}
+
+.console-card-precos {
+  display: grid;
+  gap: 8px;
+}
+
+.console-card-precos > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.console-rotulo-loja {
+  color: var(--ps-azul);
+}
+
+.console-card-preco-principal s {
+  margin-right: 6px;
+  color: var(--texto-suave, #77777e);
+  font-size: 12px;
+}
+
+.console-card-preco-principal strong {
+  font-size: 15px;
+}
+
+.console-card-plus {
+  padding-top: 8px;
+  border-top: 1px solid var(--borda-tema, #eeeeef);
+  font-size: 12px;
+}
+
+.console-card-plus span {
+  color: var(--ps-plus);
+  font-weight: 800;
+}
+
+.console-carregando {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+/* ---------- Página do jogo ---------- */
+
+.pagina-console-detalhe {
+  min-height: 70vh;
+  padding-bottom: 80px;
+  color: var(--texto);
+}
+
+.pagina-console-detalhe .sem-resultados {
+  width: min(1120px, 90%);
+  margin: 60px auto;
+}
+
+.console-carregando-texto {
+  width: min(1120px, 90%);
+  margin: 40px auto;
+  color: var(--texto-secundario);
+}
+
+.console-hero {
+  position: relative;
+  padding: 36px 0 44px;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(8, 10, 22, 0.72), rgba(8, 10, 22, 0.94)),
+    var(--console-banner, linear-gradient(135deg, #00439c, #101014));
+  background-size: cover;
+  background-position: center 25%;
+}
+
+.console-hero-conteudo {
+  width: min(1120px, 90%);
+  margin: 0 auto;
+}
+
+.console-voltar {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.console-voltar:hover {
+  color: #fff;
+}
+
+.console-hero-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+.console-hero-capa {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.console-hero-info h1 {
+  margin: 0 0 18px;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.6px;
+}
+
+.console-ficha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.console-ficha dt {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.console-ficha dd {
+  margin: 0;
+}
+
+.console-caixa-preco {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(16, 16, 22, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.console-caixa-loja {
+  color: #6fb4ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.console-caixa-valores {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.console-caixa-valores s {
+  display: block;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+}
+
+.console-caixa-valores strong {
+  font-size: 28px;
+  letter-spacing: -0.5px;
+}
+
+.console-caixa-desconto,
+.console-edicao-desconto {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #1d7a4c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.console-caixa-nota {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+}
+
+.console-caixa-plus {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.console-caixa-plus span {
+  color: #e0b030;
+  font-weight: 800;
+}
+
+.console-botao-loja {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--ps-azul);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.console-botao-loja:hover {
+  background: var(--ps-azul-escuro);
+}
+
+.console-botao-previsao {
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.console-botao-previsao:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.console-secoes {
+  display: grid;
+  gap: 22px;
+  width: min(1120px, 90%);
+  margin: 32px auto 0;
+}
+
+.console-secao {
+  padding: 24px;
+  border: 1px solid var(--borda-tema);
+  border-radius: 12px;
+  background: var(--fundo-card);
+}
+
+.console-secao h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.console-secao-sub {
+  margin: -6px 0 14px;
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.console-edicoes {
+  display: grid;
+  gap: 8px;
+}
+
+.console-edicao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--borda-tema);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.console-edicao:hover {
+  border-color: var(--ps-azul);
+}
+
+.console-edicao.selecionada {
+  border-color: var(--ps-azul);
+  background: rgba(0, 112, 209, 0.08);
+}
+
+.console-edicao-nome {
+  display: grid;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.console-edicao-nome small,
+.console-edicao-plus {
+  color: var(--texto-secundario);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.console-edicao-preco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 10px;
+  white-space: nowrap;
+}
+
+.console-edicao-preco s {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.console-edicao-plus {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+.console-historico-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.console-historico-resumo div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(108, 85, 217, 0.07);
+}
+
+.console-historico-resumo span {
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+.console-grafico {
+  width: 100%;
+  height: auto;
+}
+
+.console-grafico-grade {
+  stroke: var(--borda-tema);
+  stroke-dasharray: 3 4;
+}
+
+.console-grafico-rotulo {
+  fill: var(--texto-secundario);
+  font-size: 11px;
+}
+
+.console-grafico-linha {
+  fill: none;
+  stroke: var(--ps-azul);
+  stroke-width: 2.5;
+}
+
+.console-grafico-ponto {
+  fill: var(--fundo-card);
+  stroke: var(--ps-azul);
+  stroke-width: 2;
+}
+
+.console-descricao {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--texto-secundario);
+  line-height: 1.65;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+}
+
+.console-descricao.aberta {
+  display: block;
+}
+
+.console-ler-mais {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--roxo-tema);
+  font-weight: 700;
+}
+
+@media (max-width: 980px) {
+  .console-hero-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-hero-capa {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 620px) {
+  .console-historico-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-edicao {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .console-edicao-preco {
+    justify-content: flex-start;
+  }
+
+  .console-edicao-plus {
+    text-align: left;
+  }
+}

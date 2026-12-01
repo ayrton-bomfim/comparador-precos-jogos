@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Cabecalho from '../componentes/Cabecalho'
+import GraficoPrecoConsole from '../componentes/GraficoPrecoConsole'
+import SelosPlataforma from '../componentes/SelosPlataforma'
 import './Ofertas.css'
 import { API_JOGOS_URL, buscarComRetentativa } from '../servicos/api'
 import { API_BASE, useAuth } from '../contextos/AuthContext'
+import {
+  buscarHistoricoConsole,
+  buscarJogoConsole,
+  buscarVitrineConsole,
+  imagemConsole,
+  listarJogosConsole,
+} from '../servicos/console'
 
 const API = API_JOGOS_URL
 
@@ -3595,6 +3604,328 @@ function GraficoHistoricoOfertas({
   )
 }
 
+// ------------------------------------------------------------------
+// Área de console (PlayStation) da página de previsões.
+// Usa o mesmo motor de análise do PC (analisarHistorico) sobre o histórico
+// próprio da PlayStation Store, sem misturar com os preços de Steam e Epic.
+// ------------------------------------------------------------------
+
+function formatarDataConsole(iso) {
+  return iso ? formatarDataGrafico(iso) : null
+}
+
+// Com pouco histórico, o motor estima a "próxima promoção" no próprio fim da
+// promoção atual; nesse caso não há estimativa de verdade para mostrar.
+function proximaPromocaoConsole(previsao, fimPromocaoAtual) {
+  const estimada = previsao?.dataEstimada ? new Date(previsao.dataEstimada) : null
+  if (!estimada) return 'Sem estimativa ainda'
+  if (fimPromocaoAtual && estimada <= new Date(fimPromocaoAtual)) return 'Sem estimativa ainda'
+  return formatarDataGrafico(estimada)
+}
+
+function BuscaConsolePrevisoes({ onSelecionar }) {
+  const [texto, setTexto] = useState('')
+  const [resultado, setResultado] = useState({ termo: '', jogos: [] })
+  const termo = texto.trim()
+
+  useEffect(() => {
+    if (termo.length < 2) return undefined
+    const controle = new AbortController()
+    const espera = window.setTimeout(() => {
+      listarJogosConsole({ busca: termo, por_pagina: 6 }, controle.signal)
+        .then((dados) => setResultado({ termo, jogos: dados.jogos || [] }))
+        .catch(() => {})
+    }, 250)
+    return () => {
+      window.clearTimeout(espera)
+      controle.abort()
+    }
+  }, [termo])
+
+  const sugestoes = termo.length >= 2 && resultado.termo === termo ? resultado.jogos : []
+
+  return (
+    <div className="ofertas-pesquisa">
+      <span className="icone-pesquisa">⌕</span>
+
+      <input
+        type="text"
+        value={texto}
+        onChange={(evento) => setTexto(evento.target.value)}
+        placeholder="Pesquise um jogo de PS4 ou PS5..."
+        aria-label="Pesquisar jogo de console para análise"
+      />
+
+      {sugestoes.length > 0 && (
+        <div className="ofertas-sugestoes">
+          {sugestoes.map((jogo) => (
+            <button
+              type="button"
+              key={jogo.id}
+              onClick={() => {
+                setTexto('')
+                onSelecionar(jogo.id)
+              }}
+            >
+              <img src={imagemConsole(jogo.imagem, 160) || ''} alt="" />
+              <span>{jogo.nome}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PrevisaoConsole({ jogoId, onSelecionar }) {
+  const [vitrine, setVitrine] = useState(null)
+  const [carga, setCarga] = useState({ id: null, jogo: null, historico: null, erro: null })
+
+  useEffect(() => {
+    let ativo = true
+    buscarVitrineConsole()
+      .then((dados) => ativo && setVitrine(dados))
+      .catch(() => ativo && setVitrine({}))
+    return () => { ativo = false }
+  }, [])
+
+  const sugestoes = useMemo(() => {
+    const vistos = new Set()
+    return [...(vitrine?.terminando || []), ...(vitrine?.promocoes || [])]
+      .filter((jogo) => {
+        if (vistos.has(jogo.id)) return false
+        vistos.add(jogo.id)
+        return true
+      })
+      .slice(0, 8)
+  }, [vitrine])
+
+  // Sem jogo escolhido, abre a primeira sugestão (promoção que termina logo).
+  const idEfetivo = jogoId || (sugestoes[0] ? String(sugestoes[0].id) : null)
+
+  useEffect(() => {
+    if (!idEfetivo) return undefined
+    let ativo = true
+    Promise.all([buscarJogoConsole(idEfetivo), buscarHistoricoConsole(idEfetivo)])
+      .then(([jogo, historico]) => ativo && setCarga({ id: idEfetivo, jogo, historico, erro: null }))
+      .catch((falha) => ativo && setCarga({ id: idEfetivo, jogo: null, historico: null, erro: falha.message }))
+    return () => { ativo = false }
+  }, [idEfetivo])
+
+  const atual = carga.id === idEfetivo ? carga : null
+  const jogo = atual?.jogo || null
+  const historico = atual?.historico || null
+
+  const analise = useMemo(() => {
+    if (!jogo || !historico) return null
+    return analisarHistorico(historico.registros || [], {
+      jogo: { data_lancamento: jogo.data_lancamento },
+    })
+  }, [jogo, historico])
+
+  if (!idEfetivo) {
+    return vitrine === null ? (
+      <div className="ofertas-carregando">Carregando jogos de console...</div>
+    ) : (
+      <div className="ofertas-erro">
+        <strong>Escolha um jogo de console</strong>
+        <span>Pesquise um jogo de PS4 ou PS5 no campo acima.</span>
+      </div>
+    )
+  }
+
+  if (atual?.erro) {
+    return (
+      <div className="ofertas-erro">
+        <strong>Não foi possível carregar a análise</strong>
+        <span>{atual.erro}</span>
+      </div>
+    )
+  }
+
+  if (!jogo) {
+    return <div className="ofertas-carregando">Carregando histórico e tendências...</div>
+  }
+
+  const registros = historico?.registros || []
+  const previsao = analise?.previsao || null
+  const emPromocao = jogo.desconto > 0
+  const inicioAcompanhamento = formatarDataConsole(registros[0]?.data_coleta)
+
+  return (
+    <>
+      <section className="ofertas-secao">
+        <div className="ofertas-titulo-secao">
+          <span className="eyebrow">JOGO SELECIONADO · CONSOLE</span>
+          <h2>Previsão para {jogo.nome}</h2>
+        </div>
+
+        <div className="jogo-selecionado-card">
+          {(jogo.imagem_banner || jogo.imagem) && (
+            <img
+              className="jogo-selecionado-imagem-fundo"
+              src={imagemConsole(jogo.imagem_banner || jogo.imagem, 1280)}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="async"
+            />
+          )}
+
+          <div className="jogo-selecionado-sobreposicao" />
+
+          <div className="jogo-selecionado-info">
+            <div className="jogo-info-cabecalho">
+              <div>
+                <span className="jogo-desenvolvedor">
+                  {jogo.publicadora || 'Publicadora não informada'}
+                </span>
+                <h3>{jogo.nome}</h3>
+              </div>
+              <SelosPlataforma plataformas={jogo.plataformas} />
+            </div>
+
+            <div className="jogo-precos">
+              <div className="jogo-preco-plataforma jogo-preco-plataforma-unica">
+                <div className="jogo-preco-plataforma-cabecalho">
+                  <span className="jogo-preco-plataforma-badge playstation">PlayStation Store</span>
+                </div>
+
+                <div className="jogo-preco-item">
+                  <span>Preço atual{emPromocao ? ` (-${jogo.desconto}%)` : ''}</span>
+                  <strong>{formatarPreco(jogo.preco_atual)}</strong>
+                </div>
+
+                <div className="jogo-preco-item">
+                  <span>Menor preço registrado</span>
+                  <strong>{formatarPreco(analise?.precoMinimo)}</strong>
+                </div>
+
+                {(jogo.preco_assinante !== null || jogo.incluso_assinatura) && (
+                  <div className="jogo-preco-item">
+                    <span>Assinantes PS Plus</span>
+                    <strong>
+                      {jogo.incluso_assinatura ? 'Incluso no catálogo' : formatarPreco(jogo.preco_assinante)}
+                    </strong>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <Link to={`/console/${jogo.id}`} className="ofertas-link-detalhes">
+              Ver detalhes do jogo
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="ofertas-secao">
+        <div className="previsao-card">
+          <div className="previsao-principal">
+            <span className="eyebrow">PREVISÃO</span>
+            <h2>Previsão de comportamento</h2>
+            <strong className={`tendencia-${analise?.nivel || 'insuficiente'}`}>
+              {analise?.tendencia || 'Dados insuficientes'}
+            </strong>
+            <p>{obterTextoPrevisao(analise)}</p>
+          </div>
+
+          <div className="previsao-indicadores">
+            <div>
+              <span>Estado atual</span>
+              <strong>{analise?.promocaoAtual?.ativa || emPromocao ? 'Promoção' : 'Preço normal'}</strong>
+            </div>
+
+            <div>
+              <span>{previsao?.tipo === 'fim_promocao' ? 'Retorno ao normal' : 'Tendência'}</span>
+              <strong>
+                {previsao?.tipo === 'fim_promocao' && analise?.promocaoAtual?.fim
+                  ? formatarDataGrafico(analise.promocaoAtual.fim)
+                  : previsao?.rotulo || '—'}
+              </strong>
+            </div>
+
+            <div>
+              <span>{previsao?.tipo === 'fim_promocao' ? 'Próxima promoção' : 'Janela provável'}</span>
+              <strong>
+                {previsao?.tipo === 'fim_promocao'
+                  ? proximaPromocaoConsole(previsao, analise?.promocaoAtual?.fim)
+                  : formatarJanelaPrevisao(previsao)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Preço estimado</span>
+              <strong>
+                {previsao?.precoEstimado !== null && previsao?.precoEstimado !== undefined
+                  ? formatarPreco(previsao.precoEstimado)
+                  : '—'}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <p className="ofertas-explicacao">
+          A previsão de console usa só o histórico da PlayStation Store
+          {inicioAcompanhamento ? `, acompanhado desde ${inicioAcompanhamento}` : ''}. Ela fica mais
+          precisa à medida que novas promoções são registradas.
+        </p>
+      </section>
+
+      <section className="ofertas-secao">
+        <div className="ofertas-titulo-secao">
+          <span className="eyebrow">HISTÓRICO</span>
+          <h2>Histórico de preços</h2>
+          {historico?.edicao_nome && <p>{historico.edicao_nome}, na PlayStation Store.</p>}
+        </div>
+
+        {registros.length > 1 ? (
+          <div className="console-previsao-grafico">
+            <GraficoPrecoConsole registros={registros} />
+          </div>
+        ) : (
+          <p className="ofertas-explicacao">
+            {registros.length === 0
+              ? 'Ainda não há preços registrados para este jogo.'
+              : `O acompanhamento começou em ${inicioAcompanhamento}. O gráfico aparece quando o preço mudar pela primeira vez.`}
+          </p>
+        )}
+      </section>
+
+      {sugestoes.length > 0 && (
+        <section className="ofertas-secao">
+          <div className="ofertas-titulo-secao">
+            <span className="eyebrow">EXPLORE</span>
+            <h2>Sugestões para análise</h2>
+            <p>Promoções de PS4 e PS5 que terminam em breve e as dos jogos mais procurados da loja.</p>
+          </div>
+
+          <div className="tendencias-grade">
+            {sugestoes.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={`tendencia-card ${String(item.id) === String(jogo.id) ? 'selecionado' : ''}`}
+                onClick={() => onSelecionar(item.id)}
+              >
+                <img src={imagemConsole(item.imagem, 320) || ''} alt="" />
+                <div>
+                  <strong>{item.nome}</strong>
+                  <span>
+                    {item.desconto > 0
+                      ? `-${item.desconto}% · ${formatarPreco(item.preco_atual)}`
+                      : formatarPreco(item.preco_atual)}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
 function Ofertas() {
   const { token, autenticado } = useAuth()
   const consultasRegistradas = useRef(new Set())
@@ -3624,6 +3955,15 @@ function Ofertas() {
   const [jogos, setJogos] = useState([])
   const [historicos, setHistoricos] = useState({})
   const [busca, setBusca] = useState('')
+  // PC ou console: ?area=console ou ?console=<id> abre a parte de console.
+  const [parametrosUrl, setParametrosUrl] = useSearchParams()
+  const jogoConsoleId = parametrosUrl.get('console')
+  const area = jogoConsoleId || parametrosUrl.get('area') === 'console' ? 'console' : 'pc'
+  const trocarArea = (valor) => setParametrosUrl(valor === 'console' ? { area: 'console' } : {}, { replace: true })
+  const selecionarJogoConsole = (id) => {
+    setParametrosUrl({ console: String(id) })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const [plataformaAnalise, setPlataformaAnalise] = useState('ambas')
   const [periodoGrafico, setPeriodoGrafico] = useState('30d')
   const [jogoSelecionado, setJogoSelecionado] = useState(null)
@@ -4053,6 +4393,24 @@ function Ofertas() {
               acompanhar tendências de futuras ofertas
             </p>
 
+            <div className="ofertas-area" role="tablist" aria-label="Plataforma da previsão">
+              {[['pc', 'PC'], ['console', 'Console']].map(([valor, rotulo]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  role="tab"
+                  aria-selected={area === valor}
+                  className={area === valor ? 'ativa' : ''}
+                  onClick={() => trocarArea(valor)}
+                >
+                  {rotulo}
+                </button>
+              ))}
+            </div>
+
+            {area === 'console' ? (
+              <BuscaConsolePrevisoes onSelecionar={selecionarJogoConsole} />
+            ) : (
             <div className="ofertas-pesquisa">
               <span className="icone-pesquisa">⌕</span>
 
@@ -4079,9 +4437,14 @@ function Ofertas() {
                 </div>
               )}
             </div>
+            )}
           </div>
         </section>
 
+        {area === 'console' ? (
+          <PrevisaoConsole jogoId={jogoConsoleId} onSelecionar={selecionarJogoConsole} />
+        ) : (
+        <>
         {erro ? (
           <div className="ofertas-erro">
             <strong>Não foi possível carregar a análise</strong>
@@ -4840,6 +5203,8 @@ function Ofertas() {
               ))}
             </div>
           </section>
+        )}
+        </>
         )}
       </main>
 

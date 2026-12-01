@@ -11442,3 +11442,29 @@ body:has(.app.tema-sistema) > .footer-modal-overlay .footer-copiar-email {
   pointer-events: none;
   backdrop-filter: blur(4px);
 }
+
+/* Lojas monitoradas: PlayStation Store (área de console) */
+.app .footer-loja.footer-loja-playstation {
+  border-color: color-mix(in srgb, #0070d1 42%, var(--borda-tema, #e1e1e8));
+  background: color-mix(in srgb, #0070d1 7%, var(--fundo-card, #ffffff));
+}
+
+.app .footer-loja.footer-loja-playstation:hover {
+  border-color: #0070d1;
+  background: color-mix(in srgb, #0070d1 15%, var(--fundo-card, #ffffff));
+  box-shadow: 0 7px 18px color-mix(in srgb, #0070d1 12%, transparent);
+}
+
+.app .footer-loja-logo-playstation {
+  color: #0070d1;
+}
+
+.app.tema-escuro .footer-loja-logo-playstation {
+  color: #6fb4ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .app.tema-sistema .footer-loja-logo-playstation {
+    color: #6fb4ff;
+  }
+}

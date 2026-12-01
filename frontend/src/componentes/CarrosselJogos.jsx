@@ -3,7 +3,8 @@ import CardJogo from './CardJogo'
 
 // `selo` (opcional) recebe o jogo e devolve um texto curto exibido sobre o card,
 // por exemplo a origem da indicação na seção da comunidade.
-function CarrosselJogos({ jogos, mostrarDesconto = false, selo = null }) {
+// `renderCard` (opcional) troca o card padrão de PC por outro, como o de console.
+function CarrosselJogos({ jogos, mostrarDesconto = false, selo = null, renderCard = null }) {
   const listaRef = useRef(null)
   const viewportRef = useRef(null)
   const gestoRef = useRef(null)
@@ -256,10 +257,12 @@ function CarrosselJogos({ jogos, mostrarDesconto = false, selo = null }) {
                   <span className="selo-carrossel">{selo(jogo)}</span>
                 </span>
               )}
-              <CardJogo
-                jogo={jogo}
-                mostrarDesconto={mostrarDesconto}
-              />
+              {renderCard ? renderCard(jogo) : (
+                <CardJogo
+                  jogo={jogo}
+                  mostrarDesconto={mostrarDesconto}
+                />
+              )}
             </div>
           ))}
         </div>

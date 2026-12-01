@@ -1578,7 +1578,7 @@ function DetalhesJogo() {
 
             <button
               type="button"
-              onClick={() => navigate(`/ofertas?jogo=${jogo.id}`)}
+              onClick={() => navigate(`/previsoes?jogo=${jogo.id}`)}
               className="ofertas-link-detalhes"
               style={{
                 position: 'absolute',

@@ -280,7 +280,7 @@ function DestaqueInicio({ ofertas = [], resumo = null, carregando = false }) {
               <button type="button" className="destaque-acao-principal" onClick={() => navigate(`/jogos/${jogo.id}`)}>
                 Ver detalhes
               </button>
-              <button type="button" onClick={() => navigate(`/ofertas?jogo=${encodeURIComponent(jogo.id)}`)}>
+              <button type="button" onClick={() => navigate(`/previsoes?jogo=${encodeURIComponent(jogo.id)}`)}>
                 Previsão de preço
               </button>
             </div>

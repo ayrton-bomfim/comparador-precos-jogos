@@ -135,8 +135,9 @@ function Rodape() {
         <div className="footer-coluna">
           <h3>Explorar</h3>
           <NavLink to="/" onClick={irParaTopo}>Início</NavLink>
-          <NavLink to="/jogos" onClick={irParaTopo}>Jogos</NavLink>
-          <NavLink to="/ofertas" onClick={irParaTopo}>Ofertas</NavLink>
+          <NavLink to="/jogos" onClick={irParaTopo}>PC</NavLink>
+          <NavLink to="/console" onClick={irParaTopo}>Console</NavLink>
+          <NavLink to="/previsoes" onClick={irParaTopo}>Previsões</NavLink>
         </div>
 
         <div className="footer-coluna">
@@ -184,6 +185,23 @@ function Rodape() {
               </svg>
             </span>
             <span>Epic Games Store</span>
+          </a>
+
+          <a
+            className="footer-loja footer-loja-playstation"
+            href="https://store.playstation.com/pt-br/pages/latest"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="footer-loja-icone" aria-hidden="true">
+              <svg className="footer-loja-logo footer-loja-logo-playstation" viewBox="0 0 24 24" fill="none">
+                <path d="M7 8h10a4 4 0 0 1 3.8 3l1 4a2.5 2.5 0 0 1-4.2 2.3L15 15H9l-2.6 2.3A2.5 2.5 0 0 1 2.2 15l1-4A4 4 0 0 1 7 8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M7 10.5v4M5 12.5h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="16.5" cy="11.5" r="1" fill="currentColor" />
+                <circle cx="18.5" cy="14" r="1" fill="currentColor" />
+              </svg>
+            </span>
+            <span>PlayStation Store</span>
           </a>
         </div>
 

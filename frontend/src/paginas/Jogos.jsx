@@ -710,7 +710,7 @@ function Jogos() {
               CATÁLOGO
             </span>
 
-            <h1>Jogos</h1>
+            <h1>Jogos de PC</h1>
 
             <p>
               Explore os jogos disponíveis e compare os
