@@ -17,6 +17,16 @@ Como o par é encontrado:
    "Deluxe Edition" associadas à Deluxe de outro jogo).
 4. Pares com nome divergente, edições diferentes, conflitos e coincidências só
    de nome vão para um CSV de revisão manual; nada é unido sem as duas evidências.
+   Nomes genéricos ("Base Game", "Deluxe Edition") e os que quase somem na
+   normalização para ASCII (só em japonês, chinês etc.) não entram nas
+   coincidências só de nome.
+
+Revisão manual: as decisões ficam em dados/unificacao_decisoes.json (ou no
+arquivo de --decisoes), uma por card só-Epic (epic_id). "mesmo" une o card ao
+jogo da Steam indicado (steam_id) quando os dois ainda estão separados;
+"diferente" tira o par dos automáticos e da revisão; "duvida" continua na
+revisão. Decisões que não dá para aplicar (o jogo da Steam já tem outra oferta
+da Epic, por exemplo) são listadas para resolver à mão.
 
 Na união, o jogo da Steam é mantido e recebe os dados, ofertas, histórico
 Epic, favoritos, alertas, auditorias e itens de vitrine do jogo da Epic, que
@@ -34,6 +44,7 @@ SEGURANÇA: por padrão apenas SIMULA. Para gravar, use --executar.
 
     python -m backend.ferramentas.unificar_jogos_lojas
     python -m backend.ferramentas.unificar_jogos_lojas --executar
+    python -m backend.ferramentas.unificar_jogos_lojas --decisoes outro_arquivo.json
 
 Requer a migração de 2026-11-23 (python -m backend.ferramentas.migrar_banco).
 """
@@ -47,11 +58,12 @@ from pathlib import Path
 from sqlalchemy import text
 
 from ..banco_dados import engine
-from ..servicos.identidade_jogos import LIMIAR_NOME, chave_titulo, edicoes_distintas, similaridade
+from ..servicos.identidade_jogos import LIMIAR_NOME, chave_titulo, edicoes_distintas, nome_generico, similaridade
 from ..servicos.itad import SHOP_EPIC, SHOP_STEAM, ids_loja_por_itad, mapear_ids_loja
 
 ARQUIVO_REVISAO = Path(__file__).resolve().parents[2] / "logs" / "unificacao_jogos_revisar.csv"
 ARQUIVO_PARES = Path(__file__).resolve().parents[2] / "logs" / "unificacao_jogos_pares.csv"
+ARQUIVO_DECISOES = Path(__file__).resolve().parent / "dados" / "unificacao_decisoes.json"
 CAMPOS_CSV = ["motivo", "similaridade", "epic_jogo_id", "epic_nome", "epic_id",
               "steam_jogo_id", "steam_nome", "steam_id", "itad_id", "auditoria"]
 
@@ -122,7 +134,8 @@ def encontrar_pares(conexao):
         if len(candidatos) > 1:
             revisao.append({**base, "motivo": "ITAD aponta mais de um AppID Steam",
                             "steam_jogo_id": ";".join(str(c.id) for c in candidatos),
-                            "steam_nome": " | ".join(c.nome for c in candidatos), "similaridade": ""})
+                            "steam_nome": " | ".join(c.nome for c in candidatos),
+                            "steam_id": ";".join(c.steam_id for c in candidatos), "similaridade": ""})
             continue
 
         steam = candidatos[0]
@@ -142,7 +155,6 @@ def encontrar_pares(conexao):
             steam_ja_usado.add(steam.id)
             pares.append(item)
 
-    prever_visibilidade(conexao, pares)
     return pares, revisao, itad_por_jogo
 
 
@@ -156,11 +168,18 @@ def prever_visibilidade(conexao, pares):
 
 
 def coincidencias_so_de_nome(conexao, ja_tratados):
-    """Pares com o mesmo nome normalizado que o ITAD não confirmou (só revisão)."""
-    linhas = conexao.execute(text("""
-        SELECT id, nome, steam_id, epic_id FROM jogos
-        WHERE (steam_id IS NULL) <> (epic_id IS NULL)
-    """)).all()
+    """Pares com o mesmo nome normalizado que o ITAD não confirmou (só revisão).
+
+    Nomes genéricos ficam de fora: sem isso, uma oferta chamada só "Base Game"
+    (chave vazia) casava com milhares de jogos de nome japonês ou chinês.
+    """
+    linhas = [
+        linha for linha in conexao.execute(text("""
+            SELECT id, nome, steam_id, epic_id FROM jogos
+            WHERE (steam_id IS NULL) <> (epic_id IS NULL)
+        """)).all()
+        if not nome_generico(linha.nome)
+    ]
     so_steam = {}
     for linha in linhas:
         if linha.steam_id:
@@ -178,6 +197,102 @@ def coincidencias_so_de_nome(conexao, ja_tratados):
                     "motivo": "Mesmo nome, sem confirmação do ITAD" + (" (homônimos)" if len(iguais) > 1 else ""),
                 })
     return revisao
+
+
+def carregar_decisoes(caminho):
+    """Decisões da revisão manual, por epic_id do card só-Epic. Sem arquivo, nenhuma."""
+    caminho = Path(caminho)
+    if not caminho.exists():
+        return {}
+    decisoes = {}
+    for decisao in json.loads(caminho.read_text(encoding="utf-8")).get("decisoes", []):
+        if decisao.get("decisao") not in ("mesmo", "diferente", "duvida"):
+            raise ValueError(f"Decisão inválida em {caminho}: {decisao}")
+        decisoes[str(decisao["epic_id"])] = {
+            **decisao,
+            "steam_id": str(decisao["steam_id"]) if decisao.get("steam_id") else None,
+            "candidatos": {str(appid) for appid in decisao.get("candidatos") or []},
+        }
+    return decisoes
+
+
+def aplicar_decisoes(conexao, pares, revisao, decisoes, itad_por_jogo):
+    """Aplica a revisão manual. Retorna (pares, revisao, resumo).
+
+    "mesmo" vira par a unir (critério "revisao_manual") se o card só-Epic e o
+    jogo só-Steam ainda existem separados; "diferente" tira o par dos
+    automáticos e da revisão (se surgir um candidato novo, o card volta à
+    revisão); "duvida" continua na revisão.
+    """
+    resumo = {"confirmados": [], "vetados": [], "diferentes": 0, "duvidas": 0, "sem_acao": []}
+    if not decisoes:
+        return pares, revisao, resumo
+
+    def descartado(epic_id, appids):
+        decisao = decisoes.get(epic_id)
+        return decisao is not None and decisao["decisao"] == "diferente" and set(appids) <= decisao["candidatos"]
+
+    confirmadas = {e: d for e, d in decisoes.items() if d["decisao"] == "mesmo" and d["steam_id"]}
+    mantidos = []
+    for par in pares:
+        if descartado(par["epic_id"], {par["steam_id"]}):
+            resumo["vetados"].append(par)
+        elif confirmadas.get(par["epic_id"], {}).get("steam_id", par["steam_id"]) == par["steam_id"]:
+            mantidos.append(par)
+        # Senão a revisão escolheu outro jogo da Steam para este card: o par sai e entra o confirmado.
+    pares = mantidos
+
+    epics_em_pares = {par["epic_id"] for par in pares}
+    steams_em_pares = {par["steam_jogo_id"] for par in pares}
+    pendentes = {e: d for e, d in confirmadas.items() if e not in epics_em_pares}
+    jogos_epic = {linha.epic_id: linha for linha in conexao.execute(
+        text("SELECT id, nome, steam_id, epic_id FROM jogos WHERE epic_id = ANY(:ids)"),
+        {"ids": sorted(pendentes)}).all()}
+    jogos_steam = {linha.steam_id: linha for linha in conexao.execute(
+        text("SELECT id, nome, steam_id, epic_id FROM jogos WHERE steam_id = ANY(:ids)"),
+        {"ids": sorted({d["steam_id"] for d in pendentes.values()})}).all()}
+    for epic_id, decisao in pendentes.items():
+        epic, steam = jogos_epic.get(epic_id), jogos_steam.get(decisao["steam_id"])
+        if epic is not None and steam is not None and epic.id == steam.id:
+            continue  # já unidos numa execução anterior
+        descricao = (f"Epic '{epic.nome if epic else decisao.get('epic_nome') or epic_id}' -> "
+                     f"Steam '{steam.nome if steam else decisao.get('steam_nome') or decisao['steam_id']}'")
+        if epic is None or steam is None:
+            problema = "um dos dois jogos não existe mais no banco"
+        elif epic.steam_id:
+            problema = "o card da Epic já foi unido a outro jogo da Steam"
+        elif steam.epic_id:
+            problema = f"o jogo da Steam já tem outra oferta da Epic ({steam.epic_id})"
+        elif steam.id in steams_em_pares:
+            problema = "outro card da Epic já vai ser unido a este jogo da Steam"
+        else:
+            par = {
+                "motivo": "Confirmado na revisão manual", "criterio": "revisao_manual",
+                "similaridade": round(similaridade(epic.nome, steam.nome), 3),
+                "itad_id": itad_por_jogo.get(epic.id, ""),
+                "epic_jogo_id": epic.id, "epic_nome": epic.nome, "epic_id": epic.epic_id,
+                "steam_jogo_id": steam.id, "steam_nome": steam.nome, "steam_id": steam.steam_id,
+            }
+            pares.append(par)
+            resumo["confirmados"].append(par)
+            epics_em_pares.add(epic_id)
+            steams_em_pares.add(steam.id)
+            continue
+        resumo["sem_acao"].append(f"{descricao}: {problema}")
+
+    restante = []
+    for item in revisao:
+        decisao = decisoes.get(item["epic_id"])
+        if item["epic_id"] in epics_em_pares:
+            continue
+        if descartado(item["epic_id"], [a for a in str(item.get("steam_id") or "").split(";") if a]):
+            resumo["diferentes"] += 1
+            continue
+        if decisao is not None and decisao["decisao"] == "duvida":
+            resumo["duvidas"] += 1
+            item = {**item, "motivo": f"{item['motivo']} [dúvida na revisão manual]"}
+        restante.append(item)
+    return pares, restante, resumo
 
 
 # Tabelas com chave única (usuario_id, jogo_id): move o que não conflita e
@@ -339,20 +454,39 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--executar", action="store_true", help="grava as uniões (sem isto, só simula)")
     parser.add_argument("--limite", type=int, default=None, help="une no máximo N pares")
+    parser.add_argument("--decisoes", type=Path, default=ARQUIVO_DECISOES,
+                        help=f"decisões da revisão manual (padrão: {ARQUIVO_DECISOES.name}, se existir)")
     args = parser.parse_args()
 
     inicio = datetime.now()
+    decisoes = carregar_decisoes(args.decisoes)
     with engine.connect() as conexao:
         banco = conexao.execute(text("SELECT current_database()")).scalar()
         print(f"Banco: {banco} | modo: {'EXECUÇÃO' if args.executar else 'SIMULAÇÃO'}")
         pares, revisao, itad_por_jogo = encontrar_pares(conexao)
         tratados = {p["epic_jogo_id"] for p in pares} | {r["epic_jogo_id"] for r in revisao}
         revisao += coincidencias_so_de_nome(conexao, tratados)
+        pares, revisao, resumo = aplicar_decisoes(conexao, pares, revisao, decisoes, itad_por_jogo)
+        prever_visibilidade(conexao, pares)
+
+    if decisoes:
+        print(f"\nRevisão manual ({args.decisoes}): {len(decisoes)} decisões")
+        print(f"  Confirmados como o mesmo jogo (entram na união): {len(resumo['confirmados'])}")
+        print(f"  Vetados entre os automáticos: {len(resumo['vetados'])}")
+        for par in resumo["vetados"]:
+            print(f"    Epic '{par['epic_nome']}' -> Steam '{par['steam_nome']}'")
+        print(f"  Decididos como jogos diferentes (saem da revisão): {resumo['diferentes']}")
+        print(f"  Marcados como dúvida (continuam na revisão): {resumo['duvidas']}")
+        if resumo["sem_acao"]:
+            print(f"  Sem como aplicar, resolver à mão: {len(resumo['sem_acao'])}")
+            for linha in resumo["sem_acao"]:
+                print(f"    {linha}")
 
     if args.limite is not None:
         pares = pares[:args.limite]
 
-    print(f"\nPares confirmados (ITAD + nome): {len(pares)}")
+    manuais = sum(par.get("criterio") == "revisao_manual" for par in pares)
+    print(f"\nPares a unir: {len(pares)} ({len(pares) - manuais} por ITAD + nome, {manuais} pela revisão manual)")
     for par in pares[:20]:
         print(f"  [{par['similaridade']:.2f}] Epic {par['epic_jogo_id']} '{par['epic_nome']}' "
               f"-> Steam {par['steam_jogo_id']} '{par['steam_nome']}' ({par['steam_id']})")
@@ -363,7 +497,7 @@ def main():
           "até a Curadoria revisar:")
     for par in ocultos:
         print(f"  Steam {par['steam_jogo_id']} '{par['steam_nome']}' -> {par['auditoria']}")
-    gravar_csv(ARQUIVO_PARES, [{**par, "motivo": "Unir (ITAD + nome)"} for par in pares])
+    gravar_csv(ARQUIVO_PARES, [{**par, "motivo": par.get("motivo", "Unir (ITAD + nome)")} for par in pares])
     print(f"Lista completa dos pares: {ARQUIVO_PARES}")
 
     gravar_csv(ARQUIVO_REVISAO, revisao)
@@ -392,7 +526,7 @@ def main():
     for par in pares:
         try:
             with engine.begin() as conexao:
-                unir(conexao, par["steam_jogo_id"], par["epic_jogo_id"], "itad+nome", par)
+                unir(conexao, par["steam_jogo_id"], par["epic_jogo_id"], par.get("criterio", "itad+nome"), par)
             unidos += 1
         except Exception as erro:
             falhas += 1

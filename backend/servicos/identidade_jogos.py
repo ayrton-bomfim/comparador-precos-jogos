@@ -49,7 +49,7 @@ _EDICOES = {
     "trilha sonora": "soundtrack", "expansion": "expansion", "expansao": "expansion", "upgrade": "upgrade",
     "vip": "vip", "founder": "founders", "founders": "founders", "fundador": "founders",
     "master": "master", "mestre": "master", "remastered": "remastered", "remasterizado": "remastered",
-    "remake": "remake", "directors cut": "directors cut",
+    "remake": "remake", "directors cut": "directors cut", "demo": "demo", "playtest": "playtest",
 }
 _EDICOES_DISTINTAS = re.compile(
     r"\b(?:" + "|".join(re.escape(termo) for termo in sorted(_EDICOES, key=len, reverse=True)) + r")\b"
@@ -91,6 +91,19 @@ def edicoes_distintas(nome_a, nome_b):
     a = {_EDICOES[termo] for termo in _EDICOES_DISTINTAS.findall(_palavras_titulo(nome_a))}
     b = {_EDICOES[termo] for termo in _EDICOES_DISTINTAS.findall(_palavras_titulo(nome_b))}
     return a ^ b
+
+
+def nome_generico(nome):
+    """Nome que não identifica um jogo sozinho, e por isso não serve para casar só pelo nome.
+
+    É o que sobra com menos de 3 letras depois de tirar os qualificadores de edição:
+    ofertas da Epic chamadas só "Base Game", "Deluxe Edition" ou "Edição Especial", e
+    nomes em outros alfabetos, que a normalização para ASCII apaga
+    ("魔法少女クリティカル DELUXE" vira só "deluxe"; "ドラゴン 2", só "2").
+    Nomes bilíngues como "暖雪 Warm Snow" continuam valendo pela parte latina.
+    """
+    texto = _EDICOES_DISTINTAS.sub(" ", _EDICAO_PADRAO.sub(" ", _palavras_titulo(nome)))
+    return len("".join(palavra for palavra in texto.split() if palavra != "the")) < 3
 
 
 def similaridade(nome_a, nome_b):
