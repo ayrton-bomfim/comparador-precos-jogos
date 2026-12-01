@@ -131,6 +131,85 @@ MIGRACOES = [
         );
         """,
     ),
+    (
+        "2026-12-01: área de jogos de console (PlayStation), separada do catálogo de PC",
+        """
+        CREATE TABLE IF NOT EXISTS console_jogos (
+            id SERIAL PRIMARY KEY,
+            loja VARCHAR(20) NOT NULL DEFAULT 'playstation',
+            id_loja VARCHAR(60) NOT NULL,
+            nome VARCHAR(255) NOT NULL,
+            plataformas JSONB,
+            generos JSONB,
+            publicadora VARCHAR(255),
+            data_lancamento DATE,
+            classificacao_indicativa VARCHAR(60),
+            descricao TEXT,
+            imagem_capa VARCHAR(500),
+            imagem_banner VARCHAR(500),
+            url_loja VARCHAR(500),
+            posicao_loja INTEGER,
+            edicao_principal_id VARCHAR(80),
+            preco_atual NUMERIC(10, 2),
+            preco_base NUMERIC(10, 2),
+            desconto INTEGER NOT NULL DEFAULT 0,
+            preco_assinante NUMERIC(10, 2),
+            incluso_assinatura BOOLEAN NOT NULL DEFAULT FALSE,
+            gratuito BOOLEAN NOT NULL DEFAULT FALSE,
+            promocao_fim TIMESTAMPTZ,
+            preco_atualizado_em TIMESTAMPTZ,
+            jogo_pc_id INTEGER REFERENCES jogos(id) ON DELETE SET NULL,
+            ligacao_criterio VARCHAR(40),
+            ligacao_confianca NUMERIC(4, 3),
+            ativo BOOLEAN NOT NULL DEFAULT TRUE,
+            visualizacoes INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            CONSTRAINT uq_console_jogos_loja_id UNIQUE (loja, id_loja)
+        );
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_id ON console_jogos (id);
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_preco_atual ON console_jogos (preco_atual);
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_desconto ON console_jogos (desconto);
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_jogo_pc_id ON console_jogos (jogo_pc_id);
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_ativo ON console_jogos (ativo);
+        ALTER TABLE console_jogos ADD COLUMN IF NOT EXISTS posicao_loja INTEGER;
+        CREATE INDEX IF NOT EXISTS ix_console_jogos_posicao_loja ON console_jogos (posicao_loja);
+
+        CREATE TABLE IF NOT EXISTS console_edicoes (
+            id SERIAL PRIMARY KEY,
+            console_jogo_id INTEGER NOT NULL REFERENCES console_jogos(id) ON DELETE CASCADE,
+            id_loja VARCHAR(80) NOT NULL UNIQUE,
+            nome VARCHAR(255) NOT NULL,
+            tipo VARCHAR(40),
+            plataformas JSONB,
+            preco_atual NUMERIC(10, 2),
+            preco_base NUMERIC(10, 2),
+            desconto INTEGER NOT NULL DEFAULT 0,
+            preco_assinante NUMERIC(10, 2),
+            incluso_assinatura BOOLEAN NOT NULL DEFAULT FALSE,
+            gratuito BOOLEAN NOT NULL DEFAULT FALSE,
+            promocao_fim TIMESTAMPTZ,
+            ativo BOOLEAN NOT NULL DEFAULT TRUE,
+            atualizado_em TIMESTAMPTZ
+        );
+        CREATE INDEX IF NOT EXISTS ix_console_edicoes_id ON console_edicoes (id);
+        CREATE INDEX IF NOT EXISTS ix_console_edicoes_console_jogo_id ON console_edicoes (console_jogo_id);
+
+        CREATE TABLE IF NOT EXISTS console_historico_precos (
+            id BIGSERIAL PRIMARY KEY,
+            edicao_id INTEGER NOT NULL REFERENCES console_edicoes(id) ON DELETE CASCADE,
+            preco_atual NUMERIC(10, 2) NOT NULL,
+            preco_base NUMERIC(10, 2),
+            desconto INTEGER NOT NULL DEFAULT 0,
+            preco_assinante NUMERIC(10, 2),
+            promocao_fim TIMESTAMPTZ,
+            data_coleta TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        ALTER TABLE console_historico_precos ADD COLUMN IF NOT EXISTS promocao_fim TIMESTAMPTZ;
+        CREATE INDEX IF NOT EXISTS ix_console_historico_precos_edicao_id
+            ON console_historico_precos (edicao_id);
+        """,
+    ),
 ]
 
 

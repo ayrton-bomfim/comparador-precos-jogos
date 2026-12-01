@@ -7,7 +7,9 @@ Fluxo diário:
    no Brasil (não lançados, fora de venda), em backend/coletores/catalogo_diario.py.
 2. Steam -> histórico via IStoreBrowseService/GetItems em lote.
 3. Epic  -> histórico via ITAD em lote (EGDATA como reserva).
-4. Alertas de preço, limpeza de promoções encerradas e precos_atuais.
+4. PlayStation -> catálogo e preços de PS4/PS5 para a área de console
+   (tabelas console_*, separadas do PC), em backend/coletores/coleta_playstation.py.
+5. Alertas de preço, limpeza de promoções encerradas e precos_atuais.
 
 Cada loja informa a cobertura (fração do catálogo com preço obtido). Abaixo
 de 90%, a etapa é marcada como falha, para que quebras de fonte não passem
@@ -17,7 +19,7 @@ Modos de execução:
 - sem argumentos: mantém um agendador residente e executa no horário configurado.
 - --agora: executa uma coleta imediatamente e encerra.
 - --etapas steam,epic,...: com --agora, executa só as etapas escolhidas
-  (catalogo, steam, epic, alertas, limpeza, precos_atuais), na ordem padrão.
+  (catalogo, steam, epic, playstation, alertas, limpeza, precos_atuais), na ordem padrão.
 
 No uso diário, quem dispara a coleta é o DESCTRL Manager
 (backend/desctrl_manager/executor.py), que abre o túnel, evita execuções
@@ -56,6 +58,7 @@ ETAPAS = (
     ("catalogo", "Catálogo: jogos novos e disponibilidade no Brasil"),
     ("steam", "Coleta histórica da Steam"),
     ("epic", "Coleta histórica da Epic (ITAD + EGDATA)"),
+    ("playstation", "Área de console: catálogo e preços da PlayStation Store"),
     ("alertas", "Avaliação dos alertas de preço e envio de e-mails"),
     ("limpeza", "Limpeza de promoções encerradas (recomendações e vitrine)"),
     ("precos_atuais", "Atualização dos preços atuais usados no catálogo"),
@@ -67,6 +70,7 @@ NOME_RESULTADO = {
     "catalogo": "catalogo",
     "steam": "steam",
     "epic": "epic",
+    "playstation": "playstation",
     "alertas": "alertas_preco",
     "limpeza": "recomendacoes_comunidade",
     "precos_atuais": "precos_atuais",
@@ -253,6 +257,10 @@ class AgendadorColeta:
         if chave == "epic":
             resultado = await coletar_historico_epic()
             return resultado or {"status": "sem_resumo", "fonte": "ITAD+EGDATA"}
+
+        if chave == "playstation":
+            from .coleta_playstation import coletar_playstation
+            return await asyncio.to_thread(coletar_playstation)
 
         if chave == "alertas":
             from backend.servicos.avaliador_alertas_preco import avaliar_alertas_preco

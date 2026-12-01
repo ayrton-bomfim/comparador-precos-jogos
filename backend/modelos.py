@@ -726,3 +726,107 @@ class VitrineItem(Base):
     prioridade = Column(Integer, nullable=False, default=0)
     ativo = Column(Boolean, nullable=False, default=True)
     criado_em = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+# ---------------------------------------------------------------------------
+# Jogos de console
+#
+# Ficam em tabelas próprias, separadas do catálogo de PC: o mercado é outro
+# (preços, promoções e assinaturas diferentes) e quem joga em console nem
+# sempre joga no PC. A ligação com o jogo de PC (jogo_pc_id) é só interna e
+# opcional, preenchida por backend/servicos/ligacao_console.py.
+# ---------------------------------------------------------------------------
+
+
+class ConsoleJogo(Base):
+    """Um jogo de uma loja de console (na PlayStation Store, um "conceito")."""
+
+    __tablename__ = "console_jogos"
+    __table_args__ = (UniqueConstraint("loja", "id_loja", name="uq_console_jogos_loja_id"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    loja = Column(String(20), nullable=False, default="playstation")
+    id_loja = Column(String(60), nullable=False)
+
+    nome = Column(String(255), nullable=False)
+    plataformas = Column(JSONB, nullable=True)        # ["PS4", "PS5"]
+    generos = Column(JSONB, nullable=True)
+    publicadora = Column(String(255), nullable=True)
+    data_lancamento = Column(Date, nullable=True)
+    classificacao_indicativa = Column(String(60), nullable=True)
+    descricao = Column(Text, nullable=True)
+    imagem_capa = Column(String(500), nullable=True)
+    imagem_banner = Column(String(500), nullable=True)
+    url_loja = Column(String(500), nullable=True)
+    # Posição do jogo na listagem padrão da loja (relevância); NULL para quem fica
+    # fora dos 10.000 primeiros que a loja deixa listar sem filtro.
+    posicao_loja = Column(Integer, nullable=True, index=True)
+
+    # Resumo do preço da edição principal, para listar e ordenar sem juntar tabelas.
+    edicao_principal_id = Column(String(80), nullable=True)
+    preco_atual = Column(DECIMAL(10, 2), nullable=True, index=True)
+    preco_base = Column(DECIMAL(10, 2), nullable=True)
+    desconto = Column(Integer, nullable=False, default=0, server_default="0", index=True)
+    preco_assinante = Column(DECIMAL(10, 2), nullable=True)   # PS Plus
+    incluso_assinatura = Column(Boolean, nullable=False, default=False, server_default="false")
+    gratuito = Column(Boolean, nullable=False, default=False, server_default="false")
+    promocao_fim = Column(DateTime(timezone=True), nullable=True)
+    preco_atualizado_em = Column(DateTime(timezone=True), nullable=True)
+
+    # Ligação interna com o mesmo jogo no catálogo de PC.
+    jogo_pc_id = Column(Integer, ForeignKey("jogos.id", ondelete="SET NULL"), nullable=True, index=True)
+    ligacao_criterio = Column(String(40), nullable=True)
+    ligacao_confianca = Column(DECIMAL(4, 3), nullable=True)
+
+    ativo = Column(Boolean, nullable=False, default=True, server_default="true", index=True)
+    visualizacoes = Column(Integer, nullable=False, default=0, server_default="0")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+    jogo_pc = relationship("Jogo")
+    edicoes = relationship("ConsoleEdicao", back_populates="jogo", cascade="all, delete-orphan")
+
+
+class ConsoleEdicao(Base):
+    """Edição à venda de um jogo de console (na PlayStation Store, um "produto")."""
+
+    __tablename__ = "console_edicoes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    console_jogo_id = Column(
+        Integer, ForeignKey("console_jogos.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    id_loja = Column(String(80), nullable=False, unique=True)
+    nome = Column(String(255), nullable=False)
+    tipo = Column(String(40), nullable=True)          # FULL_GAME, PREMIUM_EDITION, GAME_BUNDLE...
+    plataformas = Column(JSONB, nullable=True)
+
+    preco_atual = Column(DECIMAL(10, 2), nullable=True)
+    preco_base = Column(DECIMAL(10, 2), nullable=True)
+    desconto = Column(Integer, nullable=False, default=0, server_default="0")
+    preco_assinante = Column(DECIMAL(10, 2), nullable=True)
+    incluso_assinatura = Column(Boolean, nullable=False, default=False, server_default="false")
+    gratuito = Column(Boolean, nullable=False, default=False, server_default="false")
+    promocao_fim = Column(DateTime(timezone=True), nullable=True)
+
+    ativo = Column(Boolean, nullable=False, default=True, server_default="true")
+    atualizado_em = Column(DateTime(timezone=True), nullable=True)
+
+    jogo = relationship("ConsoleJogo", back_populates="edicoes")
+
+
+class ConsoleHistoricoPreco(Base):
+    """Preço de uma edição de console. Uma linha nova só quando o preço ou a promoção muda."""
+
+    __tablename__ = "console_historico_precos"
+
+    id = Column(BigInteger, primary_key=True)
+    edicao_id = Column(
+        Integer, ForeignKey("console_edicoes.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    preco_atual = Column(DECIMAL(10, 2), nullable=False)
+    preco_base = Column(DECIMAL(10, 2), nullable=True)
+    desconto = Column(Integer, nullable=False, default=0, server_default="0")
+    preco_assinante = Column(DECIMAL(10, 2), nullable=True)
+    promocao_fim = Column(DateTime(timezone=True), nullable=True)
+    data_coleta = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
