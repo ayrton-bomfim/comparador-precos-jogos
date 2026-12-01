@@ -1,0 +1,3765 @@
+{
+ "fonte": "Revisão manual dos pares Steam × Epic (página de revisão), sobre a simulação na produção de 2026-11-30",
+ "concluida_em": "2026-12-01T03:28:39.644Z",
+ "exportado_em": "2026-12-01T03:30:24+00:00",
+ "decisoes": [
+  {
+   "epic_id": "100-doors-escape-let-me-in-06e42a",
+   "epic_jogo_id": 173,
+   "epic_nome": "100 Portas: Quartos e Saídas",
+   "decisao": "mesmo",
+   "steam_id": "2812900",
+   "steam_jogo_id": 108054,
+   "steam_nome": "100 Doors Escape: Let me In",
+   "candidatos": [
+    "2812900"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:00:41.297Z"
+  },
+  {
+   "epic_id": "3-minutes-to-midnight-3b506f",
+   "epic_jogo_id": 193,
+   "epic_nome": "3 Minutes to Midnight",
+   "decisao": "mesmo",
+   "steam_id": "832500",
+   "steam_jogo_id": 29706,
+   "steam_nome": "3 Minutes to Midnight® - A Comedy Graphic Adventure",
+   "candidatos": [
+    "832500"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:00:49.900Z"
+  },
+  {
+   "epic_id": "active-dbg-braves-rage-deed2f",
+   "epic_jogo_id": 260,
+   "epic_nome": "Active DBG Brave's Rage",
+   "decisao": "mesmo",
+   "steam_id": "1124080",
+   "steam_jogo_id": 40879,
+   "steam_nome": "Brave's Rage",
+   "candidatos": [
+    "1124080"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:42.977Z"
+  },
+  {
+   "epic_id": "adams-venture-origins-d4d541",
+   "epic_jogo_id": 4179,
+   "epic_nome": "Sobre Adam’s Venture: Origins",
+   "decisao": "mesmo",
+   "steam_id": "400360",
+   "steam_jogo_id": 14347,
+   "steam_nome": "Adam's Venture: Origins",
+   "candidatos": [
+    "400360"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:15.785Z"
+  },
+  {
+   "epic_id": "adventure-of-prince-shiratama-vol_mountain-fbe9f3",
+   "epic_jogo_id": 4631,
+   "epic_nome": "The Adventures of Prince Shiratama ~Climb the mountains~",
+   "decisao": "mesmo",
+   "steam_id": "2939440",
+   "steam_jogo_id": 113060,
+   "steam_nome": "しらたま王子の冒険 ～王子は山に登る～",
+   "candidatos": [
+    "2939440"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:17.702Z"
+  },
+  {
+   "epic_id": "agatha-christie-death-on-the-nile-1c0cee",
+   "epic_jogo_id": 291,
+   "epic_nome": "Agatha Christie - Morte no Nilo",
+   "decisao": "mesmo",
+   "steam_id": "3150480",
+   "steam_jogo_id": 121451,
+   "steam_nome": "Agatha Christie - Death on the Nile",
+   "candidatos": [
+    "3150480"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:05.428Z"
+  },
+  {
+   "epic_id": "agatha-christie-murder-on-the-orient-express-a53833",
+   "epic_jogo_id": 289,
+   "epic_nome": "Agatha Christie - Assassinato no Expresso Oriente",
+   "decisao": "mesmo",
+   "steam_id": "1904790",
+   "steam_jogo_id": 72709,
+   "steam_nome": "Agatha Christie - Murder on the Orient Express",
+   "candidatos": [
+    "1904790"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:03.660Z"
+  },
+  {
+   "epic_id": "amiko-arena-a5986d",
+   "epic_jogo_id": 363,
+   "epic_nome": "Amiko Arena",
+   "decisao": "mesmo",
+   "steam_id": "4245930",
+   "steam_jogo_id": 162769,
+   "steam_nome": "Amiko Legends",
+   "candidatos": [
+    "4245930"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:24.554Z"
+  },
+  {
+   "epic_id": "anomalies-detective-8b0110",
+   "epic_jogo_id": 399,
+   "epic_nome": "Anomalies Detective",
+   "decisao": "mesmo",
+   "steam_id": "3318730",
+   "steam_jogo_id": 127820,
+   "steam_nome": "异常侦探：少女的安眠",
+   "candidatos": [
+    "3318730"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:09.293Z"
+  },
+  {
+   "epic_id": "arcadegeddon-arcadgeddon-f2p-promo-bundle-dc81c5",
+   "epic_jogo_id": 6656,
+   "epic_nome": "Arcadgeddon",
+   "decisao": "mesmo",
+   "steam_id": "1515640",
+   "steam_jogo_id": 56850,
+   "steam_nome": "Arcadegeddon",
+   "candidatos": [
+    "1515640"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:45.910Z"
+  },
+  {
+   "epic_id": "arena-survivors-f96b68",
+   "epic_jogo_id": 437,
+   "epic_nome": "Arena Survivors",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2844300"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:16.465Z"
+  },
+  {
+   "epic_id": "artifact-hunter-4767f0",
+   "epic_jogo_id": 4639,
+   "epic_nome": "The Artifact Hunter",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "1440020"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:57.141Z"
+  },
+  {
+   "epic_id": "ascendantsrising-a8a65a",
+   "epic_jogo_id": 468,
+   "epic_nome": "AscendantsRising",
+   "decisao": "mesmo",
+   "steam_id": "1181780",
+   "steam_jogo_id": 43344,
+   "steam_nome": "Ascendants Rising",
+   "candidatos": [
+    "1181780"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:52.030Z"
+  },
+  {
+   "epic_id": "atom-rpg-3adb54",
+   "epic_jogo_id": 525,
+   "epic_nome": "ATOM RPG",
+   "decisao": "mesmo",
+   "steam_id": "552620",
+   "steam_jogo_id": 19328,
+   "steam_nome": "ATOM RPG: Post-apocalyptic indie game",
+   "candidatos": [
+    "552620"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:04.241Z"
+  },
+  {
+   "epic_id": "automate-it-67aa7a",
+   "epic_jogo_id": 537,
+   "epic_nome": "Automate It",
+   "decisao": "mesmo",
+   "steam_id": "2472770",
+   "steam_jogo_id": 95061,
+   "steam_nome": "Automate It: Factory Puzzle",
+   "candidatos": [
+    "2472770"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:31.796Z"
+  },
+  {
+   "epic_id": "awaken-257d0f",
+   "epic_jogo_id": 545,
+   "epic_nome": "Awaken",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2209660",
+    "3701250",
+    "555970"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:37.899Z"
+  },
+  {
+   "epic_id": "backrooms-survival-8c490a",
+   "epic_jogo_id": 572,
+   "epic_nome": "Backrooms Survival",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "1889640"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:47.696Z"
+  },
+  {
+   "epic_id": "bad-north",
+   "epic_jogo_id": 577,
+   "epic_nome": "Bad North",
+   "decisao": "mesmo",
+   "steam_id": "688420",
+   "steam_jogo_id": 24163,
+   "steam_nome": "Bad North: Jotunn Edition",
+   "candidatos": [
+    "688420"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:44.582Z"
+  },
+  {
+   "epic_id": "balls-up-811fd0",
+   "epic_jogo_id": 766,
+   "epic_nome": "Bolas para Cima",
+   "decisao": "mesmo",
+   "steam_id": "3483330",
+   "steam_jogo_id": 134326,
+   "steam_nome": "Balls Up",
+   "candidatos": [
+    "3483330"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:38.657Z"
+  },
+  {
+   "epic_id": "bang-average-football-725d9b",
+   "epic_jogo_id": 589,
+   "epic_nome": "Bang Average Football",
+   "decisao": "mesmo",
+   "steam_id": "2393770",
+   "steam_jogo_id": 91817,
+   "steam_nome": "Bang Average Football – Play, Manage, Create",
+   "candidatos": [
+    "2393770"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:36.304Z"
+  },
+  {
+   "epic_id": "basingstoke-16d446",
+   "epic_jogo_id": 599,
+   "epic_nome": "Basingstoke",
+   "decisao": "mesmo",
+   "steam_id": "336940",
+   "steam_jogo_id": 12014,
+   "steam_nome": "Welcome to Basingstoke",
+   "candidatos": [
+    "336940"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:31.545Z"
+  },
+  {
+   "epic_id": "battlefield-1-124758",
+   "epic_jogo_id": 619,
+   "epic_nome": "Battlefield™ 1 Revolution",
+   "decisao": "mesmo",
+   "steam_id": "1238840",
+   "steam_jogo_id": 45669,
+   "steam_nome": "Battlefield™ 1",
+   "candidatos": [
+    "1238840"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:34.225Z"
+  },
+  {
+   "epic_id": "become-emperor-my-trillion-beauties-planet-empire-956508",
+   "epic_jogo_id": 5078,
+   "epic_nome": "Torne-se Imperador! Meu Império Planetário de Trilhões de Belezas",
+   "decisao": "mesmo",
+   "steam_id": "4205010",
+   "steam_jogo_id": 161204,
+   "steam_nome": "成为皇帝！我的万亿美女星球帝国",
+   "candidatos": [
+    "4205010"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:12.811Z"
+  },
+  {
+   "epic_id": "bible-puzzle-33b3e0",
+   "epic_jogo_id": 885,
+   "epic_nome": "Bíblia: Quebra-cabeças Cristão",
+   "decisao": "mesmo",
+   "steam_id": "3175310",
+   "steam_jogo_id": 122449,
+   "steam_nome": "Bible Puzzle",
+   "candidatos": [
+    "3175310"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:56.555Z"
+  },
+  {
+   "epic_id": "big-mutha-truckers-990060",
+   "epic_jogo_id": 671,
+   "epic_nome": "Big Mutha Truckers 2",
+   "decisao": "mesmo",
+   "steam_id": "1377920",
+   "steam_jogo_id": 51155,
+   "steam_nome": "Big Mutha Truckers 2: Truck Me Harder",
+   "candidatos": [
+    "1377920"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:38.526Z"
+  },
+  {
+   "epic_id": "broken-sword-shadow-of-the-templars-reforged-ab2f1e",
+   "epic_jogo_id": 835,
+   "epic_nome": "Broken Sword - Sombra dos Templários: Reforged",
+   "decisao": "mesmo",
+   "steam_id": "2544110",
+   "steam_jogo_id": 97872,
+   "steam_nome": "Broken Sword - Shadow of the Templars: Reforged",
+   "candidatos": [
+    "2544110"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:54.926Z"
+  },
+  {
+   "epic_id": "butchers-dont-surf-56b0c2",
+   "epic_jogo_id": 556,
+   "epic_nome": "Açougueiros não surfam!",
+   "decisao": "mesmo",
+   "steam_id": "2260700",
+   "steam_jogo_id": 86294,
+   "steam_nome": "Butchers Don't Surf!",
+   "candidatos": [
+    "2260700"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:12.599Z"
+  },
+  {
+   "epic_id": "buy-the-game-i-have-a-gun-2-online-open-world-b615c6",
+   "epic_jogo_id": 210128,
+   "epic_nome": "Compre o jogo, eu tenho uma arma 2: Online Open World",
+   "decisao": "mesmo",
+   "steam_id": "4313010",
+   "steam_jogo_id": 199365,
+   "steam_nome": "Buy The Game, I Have a Gun 2: Online Open World",
+   "candidatos": [
+    "4313010"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:03:18.654Z"
+  },
+  {
+   "epic_id": "cadriaitemshop-8fe97e",
+   "epic_jogo_id": 892,
+   "epic_nome": "CadriaItemShop",
+   "decisao": "mesmo",
+   "steam_id": "883860",
+   "steam_jogo_id": 31732,
+   "steam_nome": "Cadria Item Shop",
+   "candidatos": [
+    "883860"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:22.510Z"
+  },
+  {
+   "epic_id": "cap-n-barrs-adventure-8666e7",
+   "epic_jogo_id": 218,
+   "epic_nome": "A Aventura de Cap e Barr / Cap 'n Barr's Adventure",
+   "decisao": "mesmo",
+   "steam_id": "4051320",
+   "steam_jogo_id": 155620,
+   "steam_nome": "Cap 'n Barr's Adventure",
+   "candidatos": [
+    "4051320"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:00:57.392Z"
+  },
+  {
+   "epic_id": "cash-is-king-business-simulator-a674ab",
+   "epic_jogo_id": 210121,
+   "epic_nome": "Cash is King! Business Simulator",
+   "decisao": "mesmo",
+   "steam_id": "4140700",
+   "steam_jogo_id": 158813,
+   "steam_nome": "Cash is King!",
+   "candidatos": [
+    "4140700"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:03:08.335Z"
+  },
+  {
+   "epic_id": "cat-lovescapes-4ad779",
+   "epic_jogo_id": 3395,
+   "epic_nome": "Paisagens Amorosas de Gatos",
+   "decisao": "mesmo",
+   "steam_id": "2020930",
+   "steam_jogo_id": 77420,
+   "steam_nome": "Cat Lovescapes",
+   "candidatos": [
+    "2020930"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:33.928Z"
+  },
+  {
+   "epic_id": "cats-hidden-around-the-world-bd748a",
+   "epic_jogo_id": 964,
+   "epic_nome": "Cats Hidden Around the World",
+   "decisao": "edicao",
+   "steam_id": "2377970",
+   "steam_jogo_id": 91183,
+   "steam_nome": "Travellin Cats Around the World",
+   "candidatos": [
+    "2377970"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:10:14.795Z"
+  },
+  {
+   "epic_id": "cave-storys-secret-santa-b6d437",
+   "epic_jogo_id": 968,
+   "epic_nome": "Cave Story®'s Secret Santa",
+   "decisao": "mesmo",
+   "steam_id": "1812280",
+   "steam_jogo_id": 68931,
+   "steam_nome": "Cave Story's Secret Santa",
+   "candidatos": [
+    "1812280"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:17:39.759Z"
+  },
+  {
+   "epic_id": "chernobylite",
+   "epic_jogo_id": 991,
+   "epic_nome": "Chernobylite",
+   "decisao": "edicao",
+   "steam_id": "1016800",
+   "steam_jogo_id": 36557,
+   "steam_nome": "Chernobylite Complete Edition",
+   "candidatos": [
+    "1016800"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:25:11.570Z"
+  },
+  {
+   "epic_id": "chicory-a-colorful-tale",
+   "epic_jogo_id": 1004,
+   "epic_nome": "Chicória: Um Conto Colorido",
+   "decisao": "mesmo",
+   "steam_id": "1123450",
+   "steam_jogo_id": 40852,
+   "steam_nome": "Chicory: A Colorful Tale",
+   "candidatos": [
+    "1123450"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:31.316Z"
+  },
+  {
+   "epic_id": "clash-5f995e",
+   "epic_jogo_id": 1046,
+   "epic_nome": "Clash Heroes of Feralia Terra",
+   "decisao": "mesmo",
+   "steam_id": "2512550",
+   "steam_jogo_id": 96631,
+   "steam_nome": "CLASH: Heroes of Feralia Terra",
+   "candidatos": [
+    "2512550"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:53.128Z"
+  },
+  {
+   "epic_id": "code-alkonost-0626cf",
+   "epic_jogo_id": 1064,
+   "epic_nome": "Code Alkonost",
+   "decisao": "mesmo",
+   "steam_id": "2062030",
+   "steam_jogo_id": 78110,
+   "steam_nome": "Code Alkonost: Awakening of Evil",
+   "candidatos": [
+    "2062030"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:10:41.973Z"
+  },
+  {
+   "epic_id": "conscript-528e09",
+   "epic_jogo_id": 1097,
+   "epic_nome": "CONSCRIPT",
+   "decisao": "edicao",
+   "steam_id": "1286990",
+   "steam_jogo_id": 47584,
+   "steam_nome": "CONSCRIPT: Director’s Cut",
+   "candidatos": [
+    "1286990"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:24:24.286Z"
+  },
+  {
+   "epic_id": "crouching-tiger-hidden-hanafuda-4e1f4b",
+   "epic_jogo_id": 1168,
+   "epic_nome": "Crouching Tiger Hidden Hanafuda",
+   "decisao": "mesmo",
+   "steam_id": "3423840",
+   "steam_jogo_id": 131963,
+   "steam_nome": "花札の虎",
+   "candidatos": [
+    "3423840"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:10:48.812Z"
+  },
+  {
+   "epic_id": "daahriens-aphrodite-a827e6",
+   "epic_jogo_id": 1228,
+   "epic_nome": "Daahrien's Active and Operational",
+   "decisao": "mesmo",
+   "steam_id": "2385480",
+   "steam_jogo_id": 91494,
+   "steam_nome": "Daahrien's A.P.H.R.O.D.I.T.E.",
+   "candidatos": [
+    "2385480"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:10:57.662Z"
+  },
+  {
+   "epic_id": "darkest-dungeon--the-ancestral-edition",
+   "epic_jogo_id": 6648,
+   "epic_nome": "Ancestral Edition",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "3234740"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:39.329Z"
+  },
+  {
+   "epic_id": "dead-age-2",
+   "epic_jogo_id": 1287,
+   "epic_nome": "Dead Age 2",
+   "decisao": "mesmo",
+   "steam_id": "951430",
+   "steam_jogo_id": 34129,
+   "steam_nome": "Dead Age 2: The Zombie Survival RPG",
+   "candidatos": [
+    "951430"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:01.056Z"
+  },
+  {
+   "epic_id": "deadly-match-8b6a85",
+   "epic_jogo_id": 3429,
+   "epic_nome": "Partida Mortal",
+   "decisao": "mesmo",
+   "steam_id": "4781790",
+   "steam_jogo_id": 181271,
+   "steam_nome": "Deadly Match",
+   "candidatos": [
+    "4781790"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:09.487Z"
+  },
+  {
+   "epic_id": "deeeer-simulator-9bfc4a",
+   "epic_jogo_id": 1334,
+   "epic_nome": "DEEEER Simulator: Um Jogo de Veado Corriqueiro do Cotidiano",
+   "decisao": "mesmo",
+   "steam_id": "1018800",
+   "steam_jogo_id": 36632,
+   "steam_nome": "DEEEER Simulator",
+   "candidatos": [
+    "1018800"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:06.579Z"
+  },
+  {
+   "epic_id": "deepest-chamber-f7085f",
+   "epic_jogo_id": 1336,
+   "epic_nome": "Deepest Chamber",
+   "decisao": "mesmo",
+   "steam_id": "1552080",
+   "steam_jogo_id": 58322,
+   "steam_nome": "Deepest Chamber: Resurrection",
+   "candidatos": [
+    "1552080"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:35.500Z"
+  },
+  {
+   "epic_id": "delivery-from-the-pain-73198e",
+   "epic_jogo_id": 1352,
+   "epic_nome": "Delivery from the Pain:Survival",
+   "decisao": "mesmo",
+   "steam_id": "685340",
+   "steam_jogo_id": 24046,
+   "steam_nome": "Delivery from the Pain:Survival / 末日方舟:生存",
+   "candidatos": [
+    "685340"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:30.003Z"
+  },
+  {
+   "epic_id": "desperate1-92d97b",
+   "epic_jogo_id": 1380,
+   "epic_nome": "Desperate1",
+   "decisao": "mesmo",
+   "steam_id": "2680030",
+   "steam_jogo_id": 102961,
+   "steam_nome": "生命火热 / Desperate 1",
+   "candidatos": [
+    "2680030"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:54.565Z"
+  },
+  {
+   "epic_id": "despots-game-f61a0a",
+   "epic_jogo_id": 1381,
+   "epic_nome": "Despot's Game",
+   "decisao": "mesmo",
+   "steam_id": "1227280",
+   "steam_jogo_id": 45217,
+   "steam_nome": "Despot's Game: Dystopian Battle Simulator",
+   "candidatos": [
+    "1227280"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:03:23.156Z"
+  },
+  {
+   "epic_id": "disciples-rise-of-the-elves-gold-669f54",
+   "epic_jogo_id": 1419,
+   "epic_nome": "Disciples Rise of the Elves Gold",
+   "decisao": "mesmo",
+   "steam_id": "1630",
+   "steam_jogo_id": 7784,
+   "steam_nome": "Disciples II: Rise of the Elves",
+   "candidatos": [
+    "1630"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:31.203Z"
+  },
+  {
+   "epic_id": "doomsday-last-survivors-024df3",
+   "epic_jogo_id": 1472,
+   "epic_nome": "Doomsday: LS x Dune: Part 3",
+   "decisao": "mesmo",
+   "steam_id": "2439510",
+   "steam_jogo_id": 93731,
+   "steam_nome": "Doomsday: Undead Bride",
+   "candidatos": [
+    "2439510"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:03:59.167Z"
+  },
+  {
+   "epic_id": "dragon-age-inquisition-game-of-the-year-edition-2f0cbd",
+   "epic_jogo_id": 1482,
+   "epic_nome": "Dragon Age: Inquisition – Edição Game of the Year",
+   "decisao": "mesmo",
+   "steam_id": "1222690",
+   "steam_jogo_id": 45050,
+   "steam_nome": "Dragon Age™ Inquisition",
+   "candidatos": [
+    "1222690"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:15.054Z"
+  },
+  {
+   "epic_id": "drowned-god-conspiracy-of-ages-cdb965",
+   "epic_jogo_id": 1513,
+   "epic_nome": "Drowned God Conspiracy of Ages",
+   "decisao": "mesmo",
+   "steam_id": "3320100",
+   "steam_jogo_id": 127868,
+   "steam_nome": "Drowned God: Conspiracy of the Ages.",
+   "candidatos": [
+    "3320100"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:56.887Z"
+  },
+  {
+   "epic_id": "duck-life-8-adventure-2d24dd",
+   "epic_jogo_id": 1517,
+   "epic_nome": "Duck Life 8 - Adventure",
+   "decisao": "mesmo",
+   "steam_id": "1321270",
+   "steam_jogo_id": 48879,
+   "steam_nome": "Duck Life 8: Adventure",
+   "candidatos": [
+    "1321270"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:19.559Z"
+  },
+  {
+   "epic_id": "ea-sports-wrc-24",
+   "epic_jogo_id": 1554,
+   "epic_nome": "EA SPORTS™ WRC 24",
+   "decisao": "mesmo",
+   "steam_id": "1849250",
+   "steam_jogo_id": 70514,
+   "steam_nome": "EA SPORTS™ WRC",
+   "candidatos": [
+    "1849250"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:42.608Z"
+  },
+  {
+   "epic_id": "encased",
+   "epic_jogo_id": 1627,
+   "epic_nome": "Encased",
+   "decisao": "mesmo",
+   "steam_id": "921800",
+   "steam_jogo_id": 33058,
+   "steam_nome": "Encased: A Sci-Fi Post-Apocalyptic RPG",
+   "candidatos": [
+    "921800"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:04:22.306Z"
+  },
+  {
+   "epic_id": "engine-evolution-2023-7d9eb7",
+   "epic_jogo_id": 1707,
+   "epic_nome": "Evolução do motor 2023",
+   "decisao": "mesmo",
+   "steam_id": "2196640",
+   "steam_jogo_id": 83694,
+   "steam_nome": "Engine Evolution 2023",
+   "candidatos": [
+    "2196640"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:09.823Z"
+  },
+  {
+   "epic_id": "everything-is-crab-08aaf7",
+   "epic_jogo_id": 1700,
+   "epic_nome": "Everything is Crab",
+   "decisao": "mesmo",
+   "steam_id": "3526710",
+   "steam_jogo_id": 135822,
+   "steam_nome": "Everything is Crab: The Animal Evolution Roguelite",
+   "candidatos": [
+    "3526710"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:04:24.065Z"
+  },
+  {
+   "epic_id": "exo-mayhem-2d373d",
+   "epic_jogo_id": 1710,
+   "epic_nome": "Exo Mayhem",
+   "decisao": "mesmo",
+   "steam_id": "3133930",
+   "steam_jogo_id": 120757,
+   "steam_nome": "Exo Mayhem: A Supervillain Experience",
+   "candidatos": [
+    "3133930"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:22.681Z"
+  },
+  {
+   "epic_id": "fallout-new-vegas",
+   "epic_jogo_id": 1764,
+   "epic_nome": "Fallout: New Vegas",
+   "decisao": "mesmo",
+   "steam_id": "22380",
+   "steam_jogo_id": 8221,
+   "steam_nome": "Fallout: New Vegas",
+   "candidatos": [
+    "22490",
+    "22380"
+   ],
+   "grupo": "revisao",
+   "categoria": "varios_appids",
+   "decidido_em": "2026-12-01T03:26:04.853Z"
+  },
+  {
+   "epic_id": "fantasy-youth-5eea20",
+   "epic_jogo_id": 1770,
+   "epic_nome": "Fantasy Youth",
+   "decisao": "mesmo",
+   "steam_id": "4004270",
+   "steam_jogo_id": 153972,
+   "steam_nome": "幻想青春传 Fantasy Youth ファンタジー青春",
+   "candidatos": [
+    "4004270"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:17:44.058Z"
+  },
+  {
+   "epic_id": "far-cry-3-blood-dragon",
+   "epic_jogo_id": 1773,
+   "epic_nome": "Far Cry 3: Sangue de Dragão",
+   "decisao": "mesmo",
+   "steam_id": "233270",
+   "steam_jogo_id": 9403,
+   "steam_nome": "Far Cry 3 - Blood Dragon",
+   "candidatos": [
+    "233270"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:44:12.066Z"
+  },
+  {
+   "epic_id": "far-cry-6",
+   "epic_jogo_id": 1784,
+   "epic_nome": "FARCRY 6",
+   "decisao": "mesmo",
+   "steam_id": "2369390",
+   "steam_jogo_id": 90802,
+   "steam_nome": "Far Cry® 6",
+   "candidatos": [
+    "2369390"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T02:47:42.276Z"
+  },
+  {
+   "epic_id": "farmers-dynasty",
+   "epic_jogo_id": 1788,
+   "epic_nome": "Farmer's Dynasty",
+   "decisao": "edicao",
+   "steam_id": "678900",
+   "steam_jogo_id": 23766,
+   "steam_nome": "Farmer's Dynasty - Final Harvest Edition",
+   "candidatos": [
+    "678900"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:12.951Z"
+  },
+  {
+   "epic_id": "filthy-animals-f6c65c",
+   "epic_jogo_id": 1830,
+   "epic_nome": "Filthy Animals",
+   "decisao": "mesmo",
+   "steam_id": "1195420",
+   "steam_jogo_id": 43875,
+   "steam_nome": "Filthy Animals | Heist Simulator",
+   "candidatos": [
+    "1195420"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:51.966Z"
+  },
+  {
+   "epic_id": "fish-db1795",
+   "epic_jogo_id": 1860,
+   "epic_nome": "Fish",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "4312850",
+    "2112910",
+    "3726510",
+    "1572270",
+    "3577780",
+    "3073680",
+    "3088770"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:21:17.849Z"
+  },
+  {
+   "epic_id": "five-hearts-under-one-roof-27d5e2",
+   "epic_jogo_id": 1025,
+   "epic_nome": "Cinco Corações, Um Teto Cheio de Amor",
+   "decisao": "mesmo",
+   "steam_id": "3021100",
+   "steam_jogo_id": 116260,
+   "steam_nome": "Five Hearts Under One Roof",
+   "candidatos": [
+    "3021100"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:10:20.693Z"
+  },
+  {
+   "epic_id": "for-honor",
+   "epic_jogo_id": 1905,
+   "epic_nome": "For Honor Standard",
+   "decisao": "mesmo",
+   "steam_id": "304390",
+   "steam_jogo_id": 11070,
+   "steam_nome": "FOR HONOR™",
+   "candidatos": [
+    "304390"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:44:16.890Z"
+  },
+  {
+   "epic_id": "frontlinegrunt-51eb6a",
+   "epic_jogo_id": 1957,
+   "epic_nome": "FrontlineGrunt",
+   "decisao": "mesmo",
+   "steam_id": "1446950",
+   "steam_jogo_id": 53948,
+   "steam_nome": "Frontline Grunt",
+   "candidatos": [
+    "1446950"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:05.293Z"
+  },
+  {
+   "epic_id": "galactic-civilizations-iv-supernova",
+   "epic_jogo_id": 1984,
+   "epic_nome": "Galactic Civilizations IV: Supernova",
+   "decisao": "mesmo",
+   "steam_id": "1357210",
+   "steam_jogo_id": 50236,
+   "steam_nome": "Galactic Civilizations IV",
+   "candidatos": [
+    "1357210"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:37.366Z"
+  },
+  {
+   "epic_id": "game-of-thrones-kingsroad-0d7ff9",
+   "epic_jogo_id": 210150,
+   "epic_nome": "Game of Thrones Kingsroad",
+   "decisao": "mesmo",
+   "steam_id": "4214820",
+   "steam_jogo_id": 161573,
+   "steam_nome": "Game of Thrones Kingsroad",
+   "candidatos": [
+    "4214820"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:51.353Z"
+  },
+  {
+   "epic_id": "gamedec",
+   "epic_jogo_id": 1992,
+   "epic_nome": "Gamedec",
+   "decisao": "mesmo",
+   "steam_id": "917720",
+   "steam_jogo_id": 32933,
+   "steam_nome": "Gamedec - Definitive Edition",
+   "candidatos": [
+    "917720"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:24:28.446Z"
+  },
+  {
+   "epic_id": "garou-city-of-the-wolves-556c5a",
+   "epic_jogo_id": 1802,
+   "epic_nome": "FATAL FURY: City of the Wolves Standard Edition",
+   "decisao": "mesmo",
+   "steam_id": "2492040",
+   "steam_jogo_id": 95856,
+   "steam_nome": "FATAL FURY: City of the Wolves",
+   "candidatos": [
+    "2492040"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:04.099Z"
+  },
+  {
+   "epic_id": "garou-city-of-the-wolves-fatal-fury-city-of-the-wolves-legend-edition-2186e9",
+   "epic_jogo_id": 6963,
+   "epic_nome": "FATAL FURY: City of the Wolves - Legend Edition",
+   "decisao": "edicao",
+   "steam_id": "2492040",
+   "steam_jogo_id": 95856,
+   "steam_nome": "FATAL FURY: City of the Wolves",
+   "candidatos": [
+    "2492040"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:36.511Z"
+  },
+  {
+   "epic_id": "gear-enigmas-d858ce",
+   "epic_jogo_id": 210151,
+   "epic_nome": "Gear Enigmas",
+   "decisao": "mesmo",
+   "steam_id": "1114230",
+   "steam_jogo_id": 40468,
+   "steam_nome": "Gear Puzzle: the inheritance of grandpa",
+   "candidatos": [
+    "1114230"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:12.506Z"
+  },
+  {
+   "epic_id": "genigods-nezha-95a016",
+   "epic_jogo_id": 2026,
+   "epic_nome": "Genigods: Nezha",
+   "decisao": "mesmo",
+   "steam_id": "4346690",
+   "steam_jogo_id": 166525,
+   "steam_nome": "古神·风里希",
+   "candidatos": [
+    "4346690"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:14.184Z"
+  },
+  {
+   "epic_id": "ghost-recon-breakpoint",
+   "epic_jogo_id": 2047,
+   "epic_nome": "Ghost Recon Breakpoint Standard Edition",
+   "decisao": "mesmo",
+   "steam_id": "2231380",
+   "steam_jogo_id": 85129,
+   "steam_nome": "Tom Clancy's Ghost Recon® Breakpoint",
+   "candidatos": [
+    "2231380"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:15.748Z"
+  },
+  {
+   "epic_id": "ghostwire-tokyo-prelude",
+   "epic_jogo_id": 2053,
+   "epic_nome": "Ghostwire: Tokyo — Prólogo",
+   "decisao": "mesmo",
+   "steam_id": "1817250",
+   "steam_jogo_id": 69149,
+   "steam_nome": "Ghostwire: Tokyo - Prelude",
+   "candidatos": [
+    "1817250"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:46:10.514Z"
+  },
+  {
+   "epic_id": "goobnballoons-7fe5f9",
+   "epic_jogo_id": 771,
+   "epic_nome": "Boobo&BalõesDX",
+   "decisao": "mesmo",
+   "steam_id": "2279450",
+   "steam_jogo_id": 87070,
+   "steam_nome": "GoobnBalloonsDX",
+   "candidatos": [
+    "2279450"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:46.748Z"
+  },
+  {
+   "epic_id": "grandpa-forgot-his-meds-cf5001",
+   "epic_jogo_id": 3279,
+   "epic_nome": "O vovô não tomou os remédios",
+   "decisao": "mesmo",
+   "steam_id": "2246540",
+   "steam_jogo_id": 85747,
+   "steam_nome": "Grandpa forgot his meds",
+   "candidatos": [
+    "2246540"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:58.385Z"
+  },
+  {
+   "epic_id": "gravitar-recharged-e606fe",
+   "epic_jogo_id": 2131,
+   "epic_nome": "Gravitar Recharged",
+   "decisao": "mesmo",
+   "steam_id": "1905430",
+   "steam_jogo_id": 72734,
+   "steam_nome": "Gravitar: Recharged",
+   "candidatos": [
+    "1905430"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:49.044Z"
+  },
+  {
+   "epic_id": "happy-treasure-king-4312f5",
+   "epic_jogo_id": 2198,
+   "epic_nome": "Feliz Rei do Tesouro",
+   "decisao": "mesmo",
+   "steam_id": "3516920",
+   "steam_jogo_id": 135504,
+   "steam_nome": "开心宝藏王",
+   "candidatos": [
+    "3516920"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:43.601Z"
+  },
+  {
+   "epic_id": "harry-potter-quidditch-champions",
+   "epic_jogo_id": 2204,
+   "epic_nome": "Harry Potter: Campeões do Quadribol",
+   "decisao": "mesmo",
+   "steam_id": "2878600",
+   "steam_jogo_id": 110698,
+   "steam_nome": "Harry Potter: Quidditch Champions",
+   "candidatos": [
+    "2878600"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:57.112Z"
+  },
+  {
+   "epic_id": "heads-adventureschibichibi-284e87",
+   "epic_jogo_id": 2224,
+   "epic_nome": "Head's Adventures:chibichibi",
+   "decisao": "mesmo",
+   "steam_id": "4137570",
+   "steam_jogo_id": 158699,
+   "steam_nome": "分头行动:chibichibi",
+   "candidatos": [
+    "4137570"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:16.596Z"
+  },
+  {
+   "epic_id": "heaven-seeker-8aac12",
+   "epic_jogo_id": 2229,
+   "epic_nome": "HEAVEN SEEKER ――The Savior of This Cruel World",
+   "decisao": "mesmo",
+   "steam_id": "2865230",
+   "steam_jogo_id": 110154,
+   "steam_nome": "HEAVEN SEEKER コノ残酷ナ世界ノ救イ方",
+   "candidatos": [
+    "2865230"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:18.380Z"
+  },
+  {
+   "epic_id": "hello-love18-again-ab72c8",
+   "epic_jogo_id": 2250,
+   "epic_nome": "Hello Love: 18 Again",
+   "decisao": "mesmo",
+   "steam_id": "3167180",
+   "steam_jogo_id": 122125,
+   "steam_nome": "你好！我们还有场恋爱没谈",
+   "candidatos": [
+    "3167180"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:28.585Z"
+  },
+  {
+   "epic_id": "hitchhiker-a-mystery-game",
+   "epic_jogo_id": 2305,
+   "epic_nome": "Hitchhiker - Jogo de Mistério",
+   "decisao": "mesmo",
+   "steam_id": "1003120",
+   "steam_jogo_id": 35989,
+   "steam_nome": "Hitchhiker - A Mystery Game",
+   "candidatos": [
+    "1003120"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:05:59.922Z"
+  },
+  {
+   "epic_id": "home-19212a",
+   "epic_jogo_id": 210164,
+   "epic_nome": "Home - A Unique Horror Adventure",
+   "decisao": "mesmo",
+   "steam_id": "215670",
+   "steam_jogo_id": 9164,
+   "steam_nome": "Home",
+   "candidatos": [
+    "215670"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:16.968Z"
+  },
+  {
+   "epic_id": "horizon-zero-dawn-complete-edition",
+   "epic_jogo_id": 1582,
+   "epic_nome": "Edição completa de Horizon Zero Dawn™",
+   "decisao": "mesmo",
+   "steam_id": "1151640",
+   "steam_jogo_id": 42071,
+   "steam_nome": "Horizon Zero Dawn™ Complete Edition",
+   "candidatos": [
+    "1151640"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:04:03.818Z"
+  },
+  {
+   "epic_id": "horticular-7ddf4c",
+   "epic_jogo_id": 2334,
+   "epic_nome": "Horticular",
+   "decisao": "mesmo",
+   "steam_id": "1928540",
+   "steam_jogo_id": 73702,
+   "steam_nome": "Horticular: Build a Garden, Attract Wildlife",
+   "candidatos": [
+    "1928540"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:10.971Z"
+  },
+  {
+   "epic_id": "house-of-golf-2-f346a4",
+   "epic_jogo_id": 943,
+   "epic_nome": "Casa do Golfe 2",
+   "decisao": "mesmo",
+   "steam_id": "2914390",
+   "steam_jogo_id": 112056,
+   "steam_nome": "House of Golf 2",
+   "candidatos": [
+    "2914390"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:02:48.564Z"
+  },
+  {
+   "epic_id": "hundred-days-winemaking-simulator",
+   "epic_jogo_id": 2353,
+   "epic_nome": "Hundred Days - Simulador de Vinificação",
+   "decisao": "mesmo",
+   "steam_id": "1042380",
+   "steam_jogo_id": 37540,
+   "steam_nome": "Hundred Days - Winemaking Simulator",
+   "candidatos": [
+    "1042380"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:27.052Z"
+  },
+  {
+   "epic_id": "hunger-cde4bb",
+   "epic_jogo_id": 2354,
+   "epic_nome": "HUNGER",
+   "decisao": "mesmo",
+   "steam_id": "1752080",
+   "steam_jogo_id": 66518,
+   "steam_nome": "HUNGER",
+   "candidatos": [
+    "1752080",
+    "581740"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:09.653Z"
+  },
+  {
+   "epic_id": "hush-hush-5c1fa0",
+   "epic_jogo_id": 2360,
+   "epic_nome": "Hush Hush",
+   "decisao": "mesmo",
+   "steam_id": "782250",
+   "steam_jogo_id": 27815,
+   "steam_nome": "Hush Hush - Only Your Love Can Save Them",
+   "candidatos": [
+    "782250"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:32.362Z"
+  },
+  {
+   "epic_id": "idle-guy-eb7335",
+   "epic_jogo_id": 2392,
+   "epic_nome": "Idle Guy",
+   "decisao": "mesmo",
+   "steam_id": "3659020",
+   "steam_jogo_id": 140851,
+   "steam_nome": "Idle Guy: Life Simulator games",
+   "candidatos": [
+    "3659020"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:35.349Z"
+  },
+  {
+   "epic_id": "infinite-loopbackrooms-113954",
+   "epic_jogo_id": 2777,
+   "epic_nome": "Loop Infinito:Salas Secretas",
+   "decisao": "mesmo",
+   "steam_id": "3690690",
+   "steam_jogo_id": 142050,
+   "steam_nome": "Infinite Loop:Backrooms",
+   "candidatos": [
+    "3690690"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:59.053Z"
+  },
+  {
+   "epic_id": "iron-nest-heavy-turret-simulator-f3d497",
+   "epic_jogo_id": 2475,
+   "epic_nome": "IRON NEST: Simulador de Artilharia Pesada",
+   "decisao": "mesmo",
+   "steam_id": "2950790",
+   "steam_jogo_id": 113548,
+   "steam_nome": "IRON NEST: Heavy Turret Simulator",
+   "candidatos": [
+    "2950790"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:28.311Z"
+  },
+  {
+   "epic_id": "island-cities-0a3026",
+   "epic_jogo_id": 2478,
+   "epic_nome": "Island Cities",
+   "decisao": "mesmo",
+   "steam_id": "2093900",
+   "steam_jogo_id": 79491,
+   "steam_nome": "Island Cities - Jigsaw Puzzle",
+   "candidatos": [
+    "2093900"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:40.135Z"
+  },
+  {
+   "epic_id": "island-farmer-ce8ee6",
+   "epic_jogo_id": 2479,
+   "epic_nome": "Island Farmer",
+   "decisao": "mesmo",
+   "steam_id": "1564560",
+   "steam_jogo_id": 58851,
+   "steam_nome": "Island Farmer - Jigsaw Puzzle",
+   "candidatos": [
+    "1564560"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:18.700Z"
+  },
+  {
+   "epic_id": "jorels-brother-and-the-most-important-game-of-the-galaxy-47435f",
+   "epic_jogo_id": 2468,
+   "epic_nome": "Irmão do Jorel e o Jogo Mais Importante da Galáxia",
+   "decisao": "mesmo",
+   "steam_id": "1398910",
+   "steam_jogo_id": 52058,
+   "steam_nome": "Jorel’s Brother and The Most Important Game of the Galaxy - Complete Edition",
+   "candidatos": [
+    "1398910"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:12.315Z"
+  },
+  {
+   "epic_id": "just-cause-4",
+   "epic_jogo_id": 2531,
+   "epic_nome": "Just Cause 4, Edição Standard",
+   "decisao": "mesmo",
+   "steam_id": "517630",
+   "steam_jogo_id": 18108,
+   "steam_nome": "Just Cause 4 Reloaded",
+   "candidatos": [
+    "517630"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:45.293Z"
+  },
+  {
+   "epic_id": "kamaeru-0c301e",
+   "epic_jogo_id": 2539,
+   "epic_nome": "Kamaeru",
+   "decisao": "mesmo",
+   "steam_id": "1978150",
+   "steam_jogo_id": 75762,
+   "steam_nome": "Kamaeru: A Frog Refuge",
+   "candidatos": [
+    "1978150"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:46.233Z"
+  },
+  {
+   "epic_id": "kardboard-kings-0962f8",
+   "epic_jogo_id": 2549,
+   "epic_nome": "Kardboard Kings",
+   "decisao": "edicao",
+   "steam_id": "1298480",
+   "steam_jogo_id": 48056,
+   "steam_nome": "Kardboard Kings: Card Shop Simulator",
+   "candidatos": [
+    "1298480"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:40.455Z"
+  },
+  {
+   "epic_id": "keep-fire-71ce5a",
+   "epic_jogo_id": 2560,
+   "epic_nome": "manter o fogo",
+   "decisao": "mesmo",
+   "steam_id": "3832400",
+   "steam_jogo_id": 147113,
+   "steam_nome": "Keep Fire",
+   "candidatos": [
+    "3832400"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:56.037Z"
+  },
+  {
+   "epic_id": "kingdom-rush-vengeance-4bd969",
+   "epic_jogo_id": 2606,
+   "epic_nome": "Kingdom Rush Vengeance",
+   "decisao": "mesmo",
+   "steam_id": "1367550",
+   "steam_jogo_id": 50685,
+   "steam_nome": "Kingdom Rush Vengeance - Tower Defense",
+   "candidatos": [
+    "1367550"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:22.136Z"
+  },
+  {
+   "epic_id": "kombinara-e5baa8",
+   "epic_jogo_id": 2628,
+   "epic_nome": "Kombinara",
+   "decisao": "mesmo",
+   "steam_id": "1827740",
+   "steam_jogo_id": 69587,
+   "steam_nome": "Kombinera",
+   "candidatos": [
+    "1827740"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:43.157Z"
+  },
+  {
+   "epic_id": "language-learning-simulator-alphabet-00beee",
+   "epic_jogo_id": 4105,
+   "epic_nome": "Simulador de Aprendizagem de Línguas: Alfabeto",
+   "decisao": "mesmo",
+   "steam_id": "3038850",
+   "steam_jogo_id": 116963,
+   "steam_nome": "Language Learning Simulator - Alphabet",
+   "candidatos": [
+    "3038850"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:15.223Z"
+  },
+  {
+   "epic_id": "layers-of-fear-2",
+   "epic_jogo_id": 2679,
+   "epic_nome": "Layers of Fear 2",
+   "decisao": "mesmo",
+   "steam_id": "1029890",
+   "steam_jogo_id": 37055,
+   "steam_nome": "Layers of Fear 2 (2019)",
+   "candidatos": [
+    "1029890"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:44:53.188Z"
+  },
+  {
+   "epic_id": "legend-of-bum-bo-da8afd",
+   "epic_jogo_id": 2688,
+   "epic_nome": "Legend of Bum bo",
+   "decisao": "mesmo",
+   "steam_id": "1148650",
+   "steam_jogo_id": 41936,
+   "steam_nome": "The Legend of Bum-Bo",
+   "candidatos": [
+    "1148650"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:21:21.390Z"
+  },
+  {
+   "epic_id": "legend-of-keepers",
+   "epic_jogo_id": 2691,
+   "epic_nome": "Legend of Keepers",
+   "decisao": "mesmo",
+   "steam_id": "978520",
+   "steam_jogo_id": 35120,
+   "steam_nome": "Legend of Keepers: Career of a Dungeon Manager",
+   "candidatos": [
+    "978520"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:45.307Z"
+  },
+  {
+   "epic_id": "legion-td-2-a244b9",
+   "epic_jogo_id": 2698,
+   "epic_nome": "Legion TD 2",
+   "decisao": "mesmo",
+   "steam_id": "469600",
+   "steam_jogo_id": 16648,
+   "steam_nome": "Legion TD 2 - Multiplayer Tower Defense",
+   "candidatos": [
+    "469600"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:33.308Z"
+  },
+  {
+   "epic_id": "lego-batman-legacy-of-the-dark-knight-c82b6b",
+   "epic_jogo_id": 2701,
+   "epic_nome": "LEGO® Batman™: O Legado do Cavaleiro das Trevas",
+   "decisao": "mesmo",
+   "steam_id": "2215200",
+   "steam_jogo_id": 84464,
+   "steam_nome": "LEGO® Batman™: Legacy of the Dark Knight",
+   "candidatos": [
+    "2215200"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:47.587Z"
+  },
+  {
+   "epic_id": "let-me-see-691882",
+   "epic_jogo_id": 2712,
+   "epic_nome": "Let Me See",
+   "decisao": "mesmo",
+   "steam_id": "4341280",
+   "steam_jogo_id": 166356,
+   "steam_nome": "LetMeSee",
+   "candidatos": [
+    "4341280"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:12.538Z"
+  },
+  {
+   "epic_id": "lisa-the-painful-0c7e2a",
+   "epic_jogo_id": 2753,
+   "epic_nome": "LISA: The Painful - Definitive Edition",
+   "decisao": "mesmo",
+   "steam_id": "335670",
+   "steam_jogo_id": 11973,
+   "steam_nome": "LISA: The Painful",
+   "candidatos": [
+    "335670"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:07.652Z"
+  },
+  {
+   "epic_id": "littlewuchang-19c539",
+   "epic_jogo_id": 2761,
+   "epic_nome": "Little Wu Chang",
+   "decisao": "mesmo",
+   "steam_id": "1935400",
+   "steam_jogo_id": 74000,
+   "steam_nome": "小小无常 Little Wu Chang",
+   "candidatos": [
+    "1935400"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:21:23.019Z"
+  },
+  {
+   "epic_id": "loopstructor-d72cca",
+   "epic_jogo_id": 2779,
+   "epic_nome": "Loopstructor",
+   "decisao": "mesmo",
+   "steam_id": "2726870",
+   "steam_jogo_id": 104854,
+   "steam_nome": "玩个Gui",
+   "candidatos": [
+    "2726870"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:47.245Z"
+  },
+  {
+   "epic_id": "love-all-my-girls-947b4a",
+   "epic_jogo_id": 4534,
+   "epic_nome": "Só Quero a Felicidade Delas",
+   "decisao": "mesmo",
+   "steam_id": "4553130",
+   "steam_jogo_id": 173488,
+   "steam_nome": "Love All My Girls",
+   "candidatos": [
+    "4553130"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:12.368Z"
+  },
+  {
+   "epic_id": "love-fall-in-death-cc64dc",
+   "epic_jogo_id": 210099,
+   "epic_nome": "Amor: Tô morrendo por você",
+   "decisao": "mesmo",
+   "steam_id": "3077540",
+   "steam_jogo_id": 118494,
+   "steam_nome": "Love: Fall in Death",
+   "candidatos": [
+    "3077540"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:09:26.879Z"
+  },
+  {
+   "epic_id": "love-yuri-b962f0",
+   "epic_jogo_id": 2812,
+   "epic_nome": "Love Yuri",
+   "decisao": "mesmo",
+   "steam_id": "2439760",
+   "steam_jogo_id": 93749,
+   "steam_nome": "要来点百合吗 Love Yuri",
+   "candidatos": [
+    "2439760"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:31.285Z"
+  },
+  {
+   "epic_id": "madden-nfl-26",
+   "epic_jogo_id": 1551,
+   "epic_nome": "EA SPORTS™ Madden NFL 26",
+   "decisao": "mesmo",
+   "steam_id": "3230400",
+   "steam_jogo_id": 124645,
+   "steam_nome": "Madden NFL 26",
+   "candidatos": [
+    "3230400"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:04:00.805Z"
+  },
+  {
+   "epic_id": "magic-patrol-envoy-d660f9",
+   "epic_jogo_id": 2855,
+   "epic_nome": "Magic Patrol Envoy",
+   "decisao": "mesmo",
+   "steam_id": "2945770",
+   "steam_jogo_id": 113329,
+   "steam_nome": "魔法巡逻使",
+   "candidatos": [
+    "2945770"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:51.007Z"
+  },
+  {
+   "epic_id": "mahokenshi-2bffba",
+   "epic_jogo_id": 2861,
+   "epic_nome": "Mahokenshi",
+   "decisao": "mesmo",
+   "steam_id": "1717640",
+   "steam_jogo_id": 65163,
+   "steam_nome": "Mahokenshi - The Samurai Deckbuilder",
+   "candidatos": [
+    "1717640"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:06:53.309Z"
+  },
+  {
+   "epic_id": "mais-hunger-mais-hunger-d53f0f",
+   "epic_jogo_id": 7139,
+   "epic_nome": "Mai's Hunger",
+   "decisao": "mesmo",
+   "steam_id": "4455650",
+   "steam_jogo_id": 170185,
+   "steam_nome": "Mai's Hunger",
+   "candidatos": [
+    "4455650"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:30.658Z"
+  },
+  {
+   "epic_id": "maritime-hegemony-f50c6c",
+   "epic_jogo_id": 2885,
+   "epic_nome": "Maritime hegemony",
+   "decisao": "mesmo",
+   "steam_id": "2082540",
+   "steam_jogo_id": 79007,
+   "steam_nome": "航海霸業 Maritime hegemony",
+   "candidatos": [
+    "2082540"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:15.651Z"
+  },
+  {
+   "epic_id": "marvels-guardians-of-the-galaxy",
+   "epic_jogo_id": 2165,
+   "epic_nome": "Guardiões da Galáxia da Marvel",
+   "decisao": "mesmo",
+   "steam_id": "1088850",
+   "steam_jogo_id": 39438,
+   "steam_nome": "Marvel's Guardians of the Galaxy",
+   "candidatos": [
+    "1088850"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:45:57.577Z"
+  },
+  {
+   "epic_id": "mass-effect-3-n7-digital-deluxe-edition-4ef6ed",
+   "epic_jogo_id": 2907,
+   "epic_nome": "Mass Effect™ 3 N7 Edição Deluxe Digital (2012)",
+   "decisao": "mesmo",
+   "steam_id": "1238020",
+   "steam_jogo_id": 45638,
+   "steam_nome": "Mass Effect 3 (2012 Edition)",
+   "candidatos": [
+    "1238020"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:05.625Z"
+  },
+  {
+   "epic_id": "mass-effect-andromeda-deluxe-edition-7a38d6",
+   "epic_jogo_id": 1583,
+   "epic_nome": "Edição Deluxe do Mass Effect™: Andromeda",
+   "decisao": "mesmo",
+   "steam_id": "1238000",
+   "steam_jogo_id": 45637,
+   "steam_nome": "Mass Effect™: Andromeda",
+   "candidatos": [
+    "1238000"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:13.996Z"
+  },
+  {
+   "epic_id": "match-three-pirates-2-13005e",
+   "epic_jogo_id": 2914,
+   "epic_nome": "Match Three Pirates 2",
+   "decisao": "mesmo",
+   "steam_id": "1744790",
+   "steam_jogo_id": 66217,
+   "steam_nome": "Match Three Pirates II",
+   "candidatos": [
+    "1744790"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T02:48:06.744Z"
+  },
+  {
+   "epic_id": "mecharashi-39a1b8",
+   "epic_jogo_id": 2928,
+   "epic_nome": "Mecharashi",
+   "decisao": "mesmo",
+   "steam_id": "3446920",
+   "steam_jogo_id": 132995,
+   "steam_nome": "Mecharashi",
+   "candidatos": [
+    "3216320",
+    "3446920"
+   ],
+   "grupo": "revisao",
+   "categoria": "varios_appids",
+   "decidido_em": "2026-12-01T03:26:09.546Z"
+  },
+  {
+   "epic_id": "metal-mind-84cb32",
+   "epic_jogo_id": 2966,
+   "epic_nome": "Metal Mind",
+   "decisao": "mesmo",
+   "steam_id": "1167100",
+   "steam_jogo_id": 42724,
+   "steam_nome": "Mind",
+   "candidatos": [
+    "1167100"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:23.876Z"
+  },
+  {
+   "epic_id": "morbid-the-lords-of-ire-2d2563",
+   "epic_jogo_id": 3068,
+   "epic_nome": "Morbid The Lords of Ire",
+   "decisao": "mesmo",
+   "steam_id": "2171560",
+   "steam_jogo_id": 82608,
+   "steam_nome": "Morbid: The Lords of Ire",
+   "candidatos": [
+    "2171560"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:18.143Z"
+  },
+  {
+   "epic_id": "musynx-musynx-b313d5",
+   "epic_jogo_id": 7167,
+   "epic_nome": "MUSYNX",
+   "decisao": "mesmo",
+   "steam_id": "952040",
+   "steam_jogo_id": 34159,
+   "steam_nome": "MUSYNX",
+   "candidatos": [
+    "952040"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:14.837Z"
+  },
+  {
+   "epic_id": "my-destiny-girls-ca274f",
+   "epic_jogo_id": 3111,
+   "epic_nome": "My Destiny Girls",
+   "decisao": "mesmo",
+   "steam_id": "2766860",
+   "steam_jogo_id": 106343,
+   "steam_nome": "都要！小孩子才做选择！",
+   "candidatos": [
+    "2766860"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:56.289Z"
+  },
+  {
+   "epic_id": "my-friend-peppa-pig-2de0dc",
+   "epic_jogo_id": 3005,
+   "epic_nome": "Minha amiga Peppa Pig",
+   "decisao": "mesmo",
+   "steam_id": "1635590",
+   "steam_jogo_id": 61861,
+   "steam_nome": "My Friend Peppa Pig",
+   "candidatos": [
+    "1635590"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:48.824Z"
+  },
+  {
+   "epic_id": "my-little-pony-a-maretime-bay-adventure-6a2cce",
+   "epic_jogo_id": 3114,
+   "epic_nome": "MY LITTLE PONY: Uma aventura em Maretime Bay",
+   "decisao": "mesmo",
+   "steam_id": "1600780",
+   "steam_jogo_id": 60539,
+   "steam_nome": "MY LITTLE PONY: A Maretime Bay Adventure",
+   "candidatos": [
+    "1600780"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:57.117Z"
+  },
+  {
+   "epic_id": "mysterious-misadventures-of-mollie-and-mordecai-daa4a1",
+   "epic_jogo_id": 3128,
+   "epic_nome": "Mysterious Misadventures of Mollie and Mordecai",
+   "decisao": "mesmo",
+   "steam_id": "1850950",
+   "steam_jogo_id": 70577,
+   "steam_nome": "The Mysterious Misadventures of Mollie & Mordecai",
+   "candidatos": [
+    "1850950"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:14.355Z"
+  },
+  {
+   "epic_id": "nebulastrike-a256da",
+   "epic_jogo_id": 3151,
+   "epic_nome": "NebulaStrike",
+   "decisao": "mesmo",
+   "steam_id": "3219990",
+   "steam_jogo_id": 124219,
+   "steam_nome": "Nebula Strike",
+   "candidatos": [
+    "3219990"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:33.114Z"
+  },
+  {
+   "epic_id": "need-for-speed-payback-fd57e4",
+   "epic_jogo_id": 3163,
+   "epic_nome": "Need for Speed™ Payback - Edição Deluxe",
+   "decisao": "mesmo",
+   "steam_id": "1262580",
+   "steam_jogo_id": 46541,
+   "steam_nome": "Need for Speed™ Payback",
+   "candidatos": [
+    "1262580"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:27:57.990Z"
+  },
+  {
+   "epic_id": "never-synth-403a04",
+   "epic_jogo_id": 3194,
+   "epic_nome": "Never Synth",
+   "decisao": "mesmo",
+   "steam_id": "2131200",
+   "steam_jogo_id": 81041,
+   "steam_nome": "NeverSynth",
+   "candidatos": [
+    "2131200"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:19:21.453Z"
+  },
+  {
+   "epic_id": "new-super-luckys-tale",
+   "epic_jogo_id": 3272,
+   "epic_nome": "Novo Super Lucky's Tale",
+   "decisao": "mesmo",
+   "steam_id": "1038300",
+   "steam_jogo_id": 37408,
+   "steam_nome": "New Super Lucky's Tale",
+   "candidatos": [
+    "1038300"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:02.449Z"
+  },
+  {
+   "epic_id": "nikoderiko-830eb8",
+   "epic_jogo_id": 3230,
+   "epic_nome": "Nikoderiko: The Magical World",
+   "decisao": "mesmo",
+   "steam_id": "2374190",
+   "steam_jogo_id": 91025,
+   "steam_nome": "Nikoderiko: The Magical World — Director’s Cut",
+   "candidatos": [
+    "2374190"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:39.644Z"
+  },
+  {
+   "epic_id": "no-im-not-a-femboy-a9f633",
+   "epic_jogo_id": 3247,
+   "epic_nome": "No Im Not A Femboy",
+   "decisao": "mesmo",
+   "steam_id": "4104530",
+   "steam_jogo_id": 157411,
+   "steam_nome": "No, I'm not a Femboy",
+   "candidatos": [
+    "4104530"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T02:47:10.142Z"
+  },
+  {
+   "epic_id": "northgard",
+   "epic_jogo_id": 3261,
+   "epic_nome": "Northgard Definitive Edition",
+   "decisao": "mesmo",
+   "steam_id": "466560",
+   "steam_jogo_id": 16557,
+   "steam_nome": "Northgard: Definitive Edition",
+   "candidatos": [
+    "466560"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:35.107Z"
+  },
+  {
+   "epic_id": "noun-town-language-learning-39d273",
+   "epic_jogo_id": 3267,
+   "epic_nome": "Noun Town: Aprendizado de Idioma",
+   "decisao": "mesmo",
+   "steam_id": "2313720",
+   "steam_jogo_id": 88428,
+   "steam_nome": "Noun Town Language Learning",
+   "candidatos": [
+    "2313720"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:36.520Z"
+  },
+  {
+   "epic_id": "nour",
+   "epic_jogo_id": 3268,
+   "epic_nome": "Nour: brinque com a sua comida",
+   "decisao": "mesmo",
+   "steam_id": "1141050",
+   "steam_jogo_id": 41586,
+   "steam_nome": "Nour: Play with Your Food",
+   "candidatos": [
+    "1141050"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:00.805Z"
+  },
+  {
+   "epic_id": "oceanhorn-2-knights-of-the-lost-realm-8f4eb9",
+   "epic_jogo_id": 3288,
+   "epic_nome": "Oceanhorn 2: Cavaleiros do Reino Perdido",
+   "decisao": "mesmo",
+   "steam_id": "1622710",
+   "steam_jogo_id": 61349,
+   "steam_nome": "Oceanhorn 2: Knights of the Lost Realm",
+   "candidatos": [
+    "1622710"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:06.952Z"
+  },
+  {
+   "epic_id": "oddworld-soulstorm",
+   "epic_jogo_id": 3295,
+   "epic_nome": "Oddworld: Soulstorm",
+   "decisao": "mesmo",
+   "steam_id": "619390",
+   "steam_jogo_id": 21660,
+   "steam_nome": "Oddworld: Soulstorm Enhanced Edition",
+   "candidatos": [
+    "619390"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:11:59.477Z"
+  },
+  {
+   "epic_id": "off-the-grid-7e3cc5",
+   "epic_jogo_id": 3298,
+   "epic_nome": "Off The Grid - Early Access",
+   "decisao": "mesmo",
+   "steam_id": "3659280",
+   "steam_jogo_id": 140865,
+   "steam_nome": "Off The Grid",
+   "candidatos": [
+    "3659280"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:00.338Z"
+  },
+  {
+   "epic_id": "ogu-and-the-secret-forest-ffc421",
+   "epic_jogo_id": 3302,
+   "epic_nome": "Ogu e a Floresta Secreta",
+   "decisao": "mesmo",
+   "steam_id": "1985960",
+   "steam_jogo_id": 76069,
+   "steam_nome": "Ogu and the Secret Forest",
+   "candidatos": [
+    "1985960"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:01.533Z"
+  },
+  {
+   "epic_id": "orb-bfdd17",
+   "epic_jogo_id": 3335,
+   "epic_nome": "ORB",
+   "decisao": "mesmo",
+   "steam_id": "281390",
+   "steam_jogo_id": 10403,
+   "steam_nome": "O.R.B: Off-World Resource Base",
+   "candidatos": [
+    "281390"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:29.710Z"
+  },
+  {
+   "epic_id": "panic-room-2-hide-and-seek-41dec9",
+   "epic_jogo_id": 3404,
+   "epic_nome": "Panic Room 2: Esconde-esconde",
+   "decisao": "mesmo",
+   "steam_id": "873960",
+   "steam_jogo_id": 31344,
+   "steam_nome": "Panic Room 2: Hide and Seek",
+   "candidatos": [
+    "873960"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:45:04.653Z"
+  },
+  {
+   "epic_id": "paw-patrol-dinoworld-e6fc72",
+   "epic_jogo_id": 3445,
+   "epic_nome": "Patrulha Canina – O Mundo dos Dinossauros",
+   "decisao": "mesmo",
+   "steam_id": "3525790",
+   "steam_jogo_id": 135803,
+   "steam_nome": "PAW Patrol™: Dino World",
+   "candidatos": [
+    "3525790"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:13.298Z"
+  },
+  {
+   "epic_id": "paw-patrol-mighty-pups-save-adventure-bay-aaad37",
+   "epic_jogo_id": 3446,
+   "epic_nome": "Patrulha Canina: Filhotes Salvam Baía da Aventura",
+   "decisao": "mesmo",
+   "steam_id": "1374990",
+   "steam_jogo_id": 51026,
+   "steam_nome": "PAW Patrol Mighty Pups Save Adventure Bay",
+   "candidatos": [
+    "1374990"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:36.299Z"
+  },
+  {
+   "epic_id": "peerless-destiny-a3866b",
+   "epic_jogo_id": 3461,
+   "epic_nome": "Peerless Destiny",
+   "decisao": "mesmo",
+   "steam_id": "2911310",
+   "steam_jogo_id": 111965,
+   "steam_nome": "Peerless Destiny 绝世天命",
+   "candidatos": [
+    "2911310"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:08.731Z"
+  },
+  {
+   "epic_id": "pillars-of-eternity",
+   "epic_jogo_id": 3496,
+   "epic_nome": "Pillars of Eternity - Definitive Edition",
+   "decisao": "mesmo",
+   "steam_id": "291650",
+   "steam_jogo_id": 10693,
+   "steam_nome": "Pillars of Eternity",
+   "candidatos": [
+    "291650"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:27:21.436Z"
+  },
+  {
+   "epic_id": "pinball-m-755276",
+   "epic_jogo_id": 3499,
+   "epic_nome": "Pinball FX Midnight",
+   "decisao": "mesmo",
+   "steam_id": "2337640",
+   "steam_jogo_id": 89443,
+   "steam_nome": "Pinball FX Midnight",
+   "candidatos": [
+    "2337640"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:18.438Z"
+  },
+  {
+   "epic_id": "pirate-island-9f949f",
+   "epic_jogo_id": 210188,
+   "epic_nome": "Pirate Island",
+   "decisao": "mesmo",
+   "steam_id": "4747620",
+   "steam_jogo_id": 180193,
+   "steam_nome": "Pirate Island",
+   "candidatos": [
+    "4747620",
+    "2331530"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:41.033Z"
+  },
+  {
+   "epic_id": "plants-vs-zombies-bfn-deluxe-edition-80d6cb",
+   "epic_jogo_id": 3531,
+   "epic_nome": "Plants vs. Zombies™: BPN Edição Deluxe",
+   "decisao": "mesmo",
+   "steam_id": "1262240",
+   "steam_jogo_id": 46530,
+   "steam_nome": "Plants vs. Zombies: Battle for Neighborville™",
+   "candidatos": [
+    "1262240"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:27:50.777Z"
+  },
+  {
+   "epic_id": "plants-vs-zombies-gw2-deluxe-edition-99b9fd",
+   "epic_jogo_id": 3530,
+   "epic_nome": "Plants vs. Zombies™ GW2: Edição Deluxe",
+   "decisao": "mesmo",
+   "steam_id": "1922560",
+   "steam_jogo_id": 73442,
+   "steam_nome": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition",
+   "candidatos": [
+    "1922560"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:45:16.036Z"
+  },
+  {
+   "epic_id": "please-comply-1eab88",
+   "epic_jogo_id": 3536,
+   "epic_nome": "Please Comply",
+   "decisao": "mesmo",
+   "steam_id": "1751710",
+   "steam_jogo_id": 66502,
+   "steam_nome": "Horror Stories: PLEASE COMPLY",
+   "candidatos": [
+    "1751710"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:38.788Z"
+  },
+  {
+   "epic_id": "pokermaster-f04c20",
+   "epic_jogo_id": 210190,
+   "epic_nome": "Poker Master",
+   "decisao": "mesmo",
+   "steam_id": "994910",
+   "steam_jogo_id": 35716,
+   "steam_nome": "Poker Master",
+   "candidatos": [
+    "994910"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:39.369Z"
+  },
+  {
+   "epic_id": "production-line",
+   "epic_jogo_id": 3604,
+   "epic_nome": "Production Line",
+   "decisao": "mesmo",
+   "steam_id": "591370",
+   "steam_jogo_id": 20702,
+   "steam_nome": "Production Line : Car factory simulation",
+   "candidatos": [
+    "591370"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:02.497Z"
+  },
+  {
+   "epic_id": "project-goldrush-708c82",
+   "epic_jogo_id": 210235,
+   "epic_nome": "Westlanders",
+   "decisao": "mesmo",
+   "steam_id": "3886530",
+   "steam_jogo_id": 149351,
+   "steam_nome": "Westlanders",
+   "candidatos": [
+    "3886530"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:21.429Z"
+  },
+  {
+   "epic_id": "project_rogue-3456c8",
+   "epic_jogo_id": 3620,
+   "epic_nome": "PROJECT_ROGUE",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2519470"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:04.496Z"
+  },
+  {
+   "epic_id": "pupperazzi",
+   "epic_jogo_id": 3638,
+   "epic_nome": "Pupperazzi",
+   "decisao": "mesmo",
+   "steam_id": "1028350",
+   "steam_jogo_id": 36977,
+   "steam_nome": "Pupperazzi: The Dog Photography Game",
+   "candidatos": [
+    "1028350"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:16.221Z"
+  },
+  {
+   "epic_id": "qliphah-in-providences-shadow-071c69",
+   "epic_jogo_id": 3649,
+   "epic_nome": "Qliphah in Providence's Shadow",
+   "decisao": "mesmo",
+   "steam_id": "3882410",
+   "steam_jogo_id": 149173,
+   "steam_nome": "神貌のクリファ",
+   "candidatos": [
+    "3882410"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:17.422Z"
+  },
+  {
+   "epic_id": "radioactive-dwarfs-evil-from-the-sewers-b43f18",
+   "epic_jogo_id": 3677,
+   "epic_nome": "Radioactive Dwarfs - Evil From The Sewers",
+   "decisao": "mesmo",
+   "steam_id": "1403080",
+   "steam_jogo_id": 52213,
+   "steam_nome": "Radioactive Dwarfs: Evil From The Sewers",
+   "candidatos": [
+    "1403080"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:11.277Z"
+  },
+  {
+   "epic_id": "railway-islands-2-d9d2f4",
+   "epic_jogo_id": 210195,
+   "epic_nome": "RAILWAY ISLANDS 2",
+   "decisao": "mesmo",
+   "steam_id": "2621900",
+   "steam_jogo_id": 100750,
+   "steam_nome": "Railway Islands 2 - Puzzle",
+   "candidatos": [
+    "2621900"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:14:40.389Z"
+  },
+  {
+   "epic_id": "ranch-simulator",
+   "epic_jogo_id": 3696,
+   "epic_nome": "Ranch Simulator",
+   "decisao": "mesmo",
+   "steam_id": "1119730",
+   "steam_jogo_id": 40689,
+   "steam_nome": "Ranch Simulator: Build, Hunt, Farm",
+   "candidatos": [
+    "1119730"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:03.296Z"
+  },
+  {
+   "epic_id": "ratchet-clank-rift-apart",
+   "epic_jogo_id": 3697,
+   "epic_nome": "Ratchet & Clank: Em Uma Outra Dimensão",
+   "decisao": "mesmo",
+   "steam_id": "1895880",
+   "steam_jogo_id": 72350,
+   "steam_nome": "Ratchet & Clank: Rift Apart",
+   "candidatos": [
+    "1895880"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:19.312Z"
+  },
+  {
+   "epic_id": "ravenquest-c3d234",
+   "epic_jogo_id": 3702,
+   "epic_nome": "RavenQuest",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "1215970"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:09.332Z"
+  },
+  {
+   "epic_id": "redline-d8e6eb",
+   "epic_jogo_id": 3741,
+   "epic_nome": "Redline",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "328460",
+    "3204410",
+    "2143050"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:17.460Z"
+  },
+  {
+   "epic_id": "redneck-bowl-games-d39874",
+   "epic_jogo_id": 3743,
+   "epic_nome": "RedNeck Jogos de Boliche",
+   "decisao": "mesmo",
+   "steam_id": "2609670",
+   "steam_jogo_id": 100330,
+   "steam_nome": "Redneck Bowl Games",
+   "candidatos": [
+    "2609670"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:04.386Z"
+  },
+  {
+   "epic_id": "refugees-shelter-0c849d",
+   "epic_jogo_id": 3751,
+   "epic_nome": "refugiados:abrigo",
+   "decisao": "mesmo",
+   "steam_id": "3109040",
+   "steam_jogo_id": 119808,
+   "steam_nome": "Refugees: Shelter",
+   "candidatos": [
+    "3109040"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:09.335Z"
+  },
+  {
+   "epic_id": "rennsport-rennsport-standard-edition-872e13",
+   "epic_jogo_id": 7270,
+   "epic_nome": "RENNSPORT Standard Edition",
+   "decisao": "mesmo",
+   "steam_id": "2077750",
+   "steam_jogo_id": 78815,
+   "steam_nome": "RENNSPORT",
+   "candidatos": [
+    "2077750"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:47.421Z"
+  },
+  {
+   "epic_id": "revenge-of-the-savage-planet-9dc14c",
+   "epic_jogo_id": 245,
+   "epic_nome": "A Vingança do Planeta Selvagem",
+   "decisao": "mesmo",
+   "steam_id": "2787320",
+   "steam_jogo_id": 107129,
+   "steam_nome": "Revenge of the Savage Planet",
+   "candidatos": [
+    "2787320"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:01:00.220Z"
+  },
+  {
+   "epic_id": "rhythm-sprout",
+   "epic_jogo_id": 3808,
+   "epic_nome": "RHYTHM SPROUT",
+   "decisao": "mesmo",
+   "steam_id": "1475840",
+   "steam_jogo_id": 55114,
+   "steam_nome": "Rhythm Sprout: Sick Beats & Bad Sweets",
+   "candidatos": [
+    "1475840"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:20.290Z"
+  },
+  {
+   "epic_id": "roccos-island-c4194b",
+   "epic_jogo_id": 3853,
+   "epic_nome": "Roccos Island",
+   "decisao": "mesmo",
+   "steam_id": "1394480",
+   "steam_jogo_id": 51874,
+   "steam_nome": "Rocco's Island: Ring to End the Pain",
+   "candidatos": [
+    "1394480"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:22.076Z"
+  },
+  {
+   "epic_id": "saboteur-f3d01d",
+   "epic_jogo_id": 3924,
+   "epic_nome": "Saboteur!",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "1785600"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:24.514Z"
+  },
+  {
+   "epic_id": "sackboy-a-big-adventure",
+   "epic_jogo_id": 3925,
+   "epic_nome": "Sackboy™: Uma Grande Aventura",
+   "decisao": "mesmo",
+   "steam_id": "1599660",
+   "steam_jogo_id": 60482,
+   "steam_nome": "Sackboy™: A Big Adventure",
+   "candidatos": [
+    "1599660"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:23.806Z"
+  },
+  {
+   "epic_id": "sally-face-68e0a7",
+   "epic_jogo_id": 3938,
+   "epic_nome": "Sally Face",
+   "decisao": "edicao",
+   "steam_id": "541570",
+   "steam_jogo_id": 18882,
+   "steam_nome": "Sally Face - Episode One",
+   "candidatos": [
+    "541570"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:12.865Z"
+  },
+  {
+   "epic_id": "sense-cyberpunk-ghost-story-8547ca",
+   "epic_jogo_id": 4008,
+   "epic_nome": "Sense - A Cyberpunk Ghost Story",
+   "decisao": "mesmo",
+   "steam_id": "1120560",
+   "steam_jogo_id": 40721,
+   "steam_nome": "Sense - 不祥的预感: A Cyberpunk Ghost Story",
+   "candidatos": [
+    "1120560"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:13.488Z"
+  },
+  {
+   "epic_id": "shadow-of-the-matri-ab375a",
+   "epic_jogo_id": 4031,
+   "epic_nome": "Shadow of the Matrix: Protocol",
+   "decisao": "mesmo",
+   "steam_id": "3098340",
+   "steam_jogo_id": 119337,
+   "steam_nome": "Shadow of the Matrix",
+   "candidatos": [
+    "3098340"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:10.397Z"
+  },
+  {
+   "epic_id": "sid-meiers-alpha-centauri-planetary-pack-f5abd9",
+   "epic_jogo_id": 3390,
+   "epic_nome": "Pacote de Planetas Sid Meier's Alpha Centauri™",
+   "decisao": "mesmo",
+   "steam_id": "2204130",
+   "steam_jogo_id": 83998,
+   "steam_nome": "Sid Meier's Alpha Centauri™ Planetary Pack",
+   "candidatos": [
+    "2204130"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:07.065Z"
+  },
+  {
+   "epic_id": "singularity-535087",
+   "epic_jogo_id": 4110,
+   "epic_nome": "Singularity",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "3962940"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:30.652Z"
+  },
+  {
+   "epic_id": "slay-the-princess-ce207e",
+   "epic_jogo_id": 4138,
+   "epic_nome": "Slay the Princess",
+   "decisao": "mesmo",
+   "steam_id": "1989270",
+   "steam_jogo_id": 76207,
+   "steam_nome": "Slay the Princess — The Pristine Cut",
+   "candidatos": [
+    "1989270"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:17.334Z"
+  },
+  {
+   "epic_id": "slayers-x-affccd",
+   "epic_jogo_id": 4140,
+   "epic_nome": "Slayers X",
+   "decisao": "mesmo",
+   "steam_id": "1931020",
+   "steam_jogo_id": 73813,
+   "steam_nome": "Slayers X: Terminal Aftermath: Vengance of the Slayer",
+   "candidatos": [
+    "1931020"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:21.163Z"
+  },
+  {
+   "epic_id": "solar-ash",
+   "epic_jogo_id": 4190,
+   "epic_nome": "Solar Ash Kingdom",
+   "decisao": "mesmo",
+   "steam_id": "1867530",
+   "steam_jogo_id": 71239,
+   "steam_nome": "Solar Ash",
+   "candidatos": [
+    "1867530"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:22.332Z"
+  },
+  {
+   "epic_id": "songs-for-a-hero-definitive-edition-cd4dce",
+   "epic_jogo_id": 230,
+   "epic_nome": "A Lenda do Herói - Edição Definitiva",
+   "decisao": "mesmo",
+   "steam_id": "389170",
+   "steam_jogo_id": 13962,
+   "steam_nome": "Songs for a Hero - Definitive Edition",
+   "candidatos": [
+    "389170"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T02:43:54.629Z"
+  },
+  {
+   "epic_id": "south-park-the-fractured-but-whole",
+   "epic_jogo_id": 4229,
+   "epic_nome": "South Park™: A Fenda que Abunda Força™ Standard Edition",
+   "decisao": "mesmo",
+   "steam_id": "488790",
+   "steam_jogo_id": 17016,
+   "steam_nome": "South Park™: The Fractured But Whole™",
+   "candidatos": [
+    "488790"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:26.761Z"
+  },
+  {
+   "epic_id": "special-agent-training-0a75c4",
+   "epic_jogo_id": 4262,
+   "epic_nome": "Special Agent Training",
+   "decisao": "mesmo",
+   "steam_id": "3397130",
+   "steam_jogo_id": 130950,
+   "steam_nome": "特工训练",
+   "candidatos": [
+    "3397130"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:24:35.131Z"
+  },
+  {
+   "epic_id": "spectralclimb-2dfbed",
+   "epic_jogo_id": 4267,
+   "epic_nome": "SpectralClimb",
+   "decisao": "mesmo",
+   "steam_id": "2611550",
+   "steam_jogo_id": 100398,
+   "steam_nome": "Spectral Climb",
+   "candidatos": [
+    "2611550"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T02:47:21.111Z"
+  },
+  {
+   "epic_id": "spirit-crossing-215317",
+   "epic_jogo_id": 210214,
+   "epic_nome": "Spirit Crossing: Vila Etérea",
+   "decisao": "mesmo",
+   "steam_id": "2321960",
+   "steam_jogo_id": 88750,
+   "steam_nome": "Spirit Crossing",
+   "candidatos": [
+    "2321960"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:28.259Z"
+  },
+  {
+   "epic_id": "splinter-cell-chaos-theory",
+   "epic_jogo_id": 4303,
+   "epic_nome": "Splinter Cell Chaos Theory",
+   "decisao": "mesmo",
+   "steam_id": "13570",
+   "steam_jogo_id": 8077,
+   "steam_nome": "Tom Clancy's Splinter Cell Chaos Theory®",
+   "candidatos": [
+    "13570"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:17.857Z"
+  },
+  {
+   "epic_id": "split-29a6ef",
+   "epic_jogo_id": 4304,
+   "epic_nome": "Split",
+   "decisao": "mesmo",
+   "steam_id": "743380",
+   "steam_jogo_id": 26212,
+   "steam_nome": "Split",
+   "candidatos": [
+    "1947210",
+    "743380",
+    "3684610"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:09.286Z"
+  },
+  {
+   "epic_id": "steamworld-quest-1fe51f",
+   "epic_jogo_id": 4365,
+   "epic_nome": "SteamWorld Quest",
+   "decisao": "mesmo",
+   "steam_id": "804010",
+   "steam_jogo_id": 28674,
+   "steam_nome": "SteamWorld Quest: Hand of Gilgamech",
+   "candidatos": [
+    "804010"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:23.273Z"
+  },
+  {
+   "epic_id": "strayshot-2ad9a8",
+   "epic_jogo_id": 4404,
+   "epic_nome": "StrayShot",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2832620"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:29.038Z"
+  },
+  {
+   "epic_id": "sudoku-champions-c7589a",
+   "epic_jogo_id": 907,
+   "epic_nome": "CAMPEÕES DE SUDOKU",
+   "decisao": "mesmo",
+   "steam_id": "3210450",
+   "steam_jogo_id": 123837,
+   "steam_nome": "SUDOKU CHAMPIONS",
+   "candidatos": [
+    "3210450"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:02:03.399Z"
+  },
+  {
+   "epic_id": "sudoku-zenkai-3990b1",
+   "epic_jogo_id": 4436,
+   "epic_nome": "Sudoku Zenkai",
+   "decisao": "mesmo",
+   "steam_id": "809850",
+   "steam_jogo_id": 28893,
+   "steam_nome": "Sudoku Zenkai / 数独全卡",
+   "candidatos": [
+    "809850"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:40.630Z"
+  },
+  {
+   "epic_id": "sunderfolk-standard-edition-83c05e",
+   "epic_jogo_id": 7379,
+   "epic_nome": "Sunderfolk - Edição Padrão",
+   "decisao": "mesmo",
+   "steam_id": "2414270",
+   "steam_jogo_id": 92669,
+   "steam_nome": "Sunderfolk",
+   "candidatos": [
+    "2414270"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:29.260Z"
+  },
+  {
+   "epic_id": "super-miaoyin-c08d19",
+   "epic_jogo_id": 4476,
+   "epic_nome": "Super Miaoyin",
+   "decisao": "mesmo",
+   "steam_id": "3481480",
+   "steam_jogo_id": 134275,
+   "steam_nome": "超级妙音鸟",
+   "candidatos": [
+    "3481480"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:33.533Z"
+  },
+  {
+   "epic_id": "symmetry-44cf24",
+   "epic_jogo_id": 4525,
+   "epic_nome": "SYMMETRY",
+   "decisao": "mesmo",
+   "steam_id": "537520",
+   "steam_jogo_id": 18773,
+   "steam_nome": "Simetria",
+   "candidatos": [
+    "537520"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:19.261Z"
+  },
+  {
+   "epic_id": "symphony-of-war-60a76e",
+   "epic_jogo_id": 4527,
+   "epic_nome": "Symphony of War",
+   "decisao": "mesmo",
+   "steam_id": "1488200",
+   "steam_jogo_id": 55665,
+   "steam_nome": "Symphony of War: The Nephilim Saga",
+   "candidatos": [
+    "1488200"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:38.614Z"
+  },
+  {
+   "epic_id": "tangles-e99298",
+   "epic_jogo_id": 4563,
+   "epic_nome": "Tangles",
+   "decisao": "mesmo",
+   "steam_id": "2784980",
+   "steam_jogo_id": 107037,
+   "steam_nome": "Tangles - تشابك",
+   "candidatos": [
+    "2784980"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:12.482Z"
+  },
+  {
+   "epic_id": "tankhead-2f3b51",
+   "epic_jogo_id": 4568,
+   "epic_nome": "TankHead",
+   "decisao": "mesmo",
+   "steam_id": "1637460",
+   "steam_jogo_id": 61938,
+   "steam_nome": "TankRat",
+   "candidatos": [
+    "1637460"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:20.553Z"
+  },
+  {
+   "epic_id": "teenage-mutant-ninja-turtles-splintered-fate-0722ac",
+   "epic_jogo_id": 4573,
+   "epic_nome": "Tartarugas Ninja: O Destino de Splinter",
+   "decisao": "mesmo",
+   "steam_id": "2996040",
+   "steam_jogo_id": 115268,
+   "steam_nome": "Teenage Mutant Ninja Turtles: Splintered Fate",
+   "candidatos": [
+    "2996040"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:15.854Z"
+  },
+  {
+   "epic_id": "tercios-honor-and-glory-9d5088",
+   "epic_jogo_id": 4598,
+   "epic_nome": "TERCIOS - Honor and glory",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2497950"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:30.941Z"
+  },
+  {
+   "epic_id": "texas-holdem-poker-pokerist-2a447c",
+   "epic_jogo_id": 3545,
+   "epic_nome": "Poker Texas Hold'em: Pokerist",
+   "decisao": "mesmo",
+   "steam_id": "3174070",
+   "steam_jogo_id": 122402,
+   "steam_nome": "Texas Hold'em Poker: Pokerist",
+   "candidatos": [
+    "3174070"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:16.960Z"
+  },
+  {
+   "epic_id": "the-alto-collection",
+   "epic_jogo_id": 1072,
+   "epic_nome": "Coleção Alto",
+   "decisao": "mesmo",
+   "steam_id": "2837600",
+   "steam_jogo_id": 109037,
+   "steam_nome": "The Alto Collection",
+   "candidatos": [
+    "2837600"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:17:13.934Z"
+  },
+  {
+   "epic_id": "the-cable-guy-8f4e0b",
+   "epic_jogo_id": 210220,
+   "epic_nome": "The Cable Guy",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2541310"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:23:34.136Z"
+  },
+  {
+   "epic_id": "the-crimson-lyre-de4d1a",
+   "epic_jogo_id": 166,
+   "epic_nome": "#VALUE!",
+   "decisao": "mesmo",
+   "steam_id": "2728840",
+   "steam_jogo_id": 104909,
+   "steam_nome": "The Crimson Lyre",
+   "candidatos": [
+    "2728840"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:25.408Z"
+  },
+  {
+   "epic_id": "the-dungeon-of-naheulbeuk",
+   "epic_jogo_id": 4711,
+   "epic_nome": "The Dungeon of Naheulbeuk",
+   "decisao": "mesmo",
+   "steam_id": "970830",
+   "steam_jogo_id": 34834,
+   "steam_nome": "The Dungeon Of Naheulbeuk: The Amulet Of Chaos",
+   "candidatos": [
+    "970830"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:21.007Z"
+  },
+  {
+   "epic_id": "the-emptiness-inside-6889cf",
+   "epic_jogo_id": 210223,
+   "epic_nome": "THE EMPTINESS INSIDE",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "3827730"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:15:29.628Z"
+  },
+  {
+   "epic_id": "the-last-case-of-benedict-fox-4abc3a",
+   "epic_jogo_id": 4802,
+   "epic_nome": "The Last Case of Benedict Fox",
+   "decisao": "mesmo",
+   "steam_id": "2023360",
+   "steam_jogo_id": 77506,
+   "steam_nome": "The Last Case of Benedict Fox Definitive Edition",
+   "candidatos": [
+    "2023360"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:37.575Z"
+  },
+  {
+   "epic_id": "the-mageseeker-a-league-of-legends-story",
+   "epic_jogo_id": 4840,
+   "epic_nome": "The Mageseeker: Uma História de League of Legends™",
+   "decisao": "mesmo",
+   "steam_id": "1457080",
+   "steam_jogo_id": 54381,
+   "steam_nome": "The Mageseeker: A League of Legends Story™",
+   "candidatos": [
+    "1457080"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:23.881Z"
+  },
+  {
+   "epic_id": "the-rising-cult-cc4009",
+   "epic_jogo_id": 210226,
+   "epic_nome": "The Rising Cult",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2334320"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:08.865Z"
+  },
+  {
+   "epic_id": "the-scarlet-key-d9d334",
+   "epic_jogo_id": 4891,
+   "epic_nome": "The Scarlet Key",
+   "decisao": "mesmo",
+   "steam_id": "3224970",
+   "steam_jogo_id": 124414,
+   "steam_nome": "Scarlet Key",
+   "candidatos": [
+    "3224970"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:14.373Z"
+  },
+  {
+   "epic_id": "the-sims-1-599abe",
+   "epic_jogo_id": 4908,
+   "epic_nome": "The Sims™: Coleção Legacy",
+   "decisao": "mesmo",
+   "steam_id": "3314060",
+   "steam_jogo_id": 127643,
+   "steam_nome": "The Sims™ Legacy Collection",
+   "candidatos": [
+    "3314060"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:36.274Z"
+  },
+  {
+   "epic_id": "the-sims-2-658dfa",
+   "epic_jogo_id": 4906,
+   "epic_nome": "The Sims™ 2 Coleção Legacy",
+   "decisao": "mesmo",
+   "steam_id": "3314070",
+   "steam_jogo_id": 127644,
+   "steam_nome": "The Sims™ 2 Legacy Collection",
+   "candidatos": [
+    "3314070"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:34.620Z"
+  },
+  {
+   "epic_id": "the-sinking-city",
+   "epic_jogo_id": 4909,
+   "epic_nome": "The Sinking City",
+   "decisao": "mesmo",
+   "steam_id": "750130",
+   "steam_jogo_id": 26515,
+   "steam_nome": "The Sinking City Remastered",
+   "candidatos": [
+    "750130"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:27:35.350Z"
+  },
+  {
+   "epic_id": "thenightmareofarrivalchapter1-374431",
+   "epic_jogo_id": 4857,
+   "epic_nome": "The Nightmare Of Arrival Chapter1",
+   "decisao": "mesmo",
+   "steam_id": "2836120",
+   "steam_jogo_id": 108968,
+   "steam_nome": "The Nightmare Of Arrival Chapter 1",
+   "candidatos": [
+    "2836120"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:18.196Z"
+  },
+  {
+   "epic_id": "there-is-no-light-4eadf2",
+   "epic_jogo_id": 4981,
+   "epic_nome": "There Is No Light",
+   "decisao": "mesmo",
+   "steam_id": "1132980",
+   "steam_jogo_id": 41258,
+   "steam_nome": "There Is No Light: Enhanced Edition",
+   "candidatos": [
+    "1132980"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:31.610Z"
+  },
+  {
+   "epic_id": "timelie",
+   "epic_jogo_id": 5014,
+   "epic_nome": "Timelie - Game of the Year Edition",
+   "decisao": "mesmo",
+   "steam_id": "1150950",
+   "steam_jogo_id": 42034,
+   "steam_nome": "Timelie",
+   "candidatos": [
+    "1150950"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:28:35.130Z"
+  },
+  {
+   "epic_id": "titanfall-2-6231e2",
+   "epic_jogo_id": 5031,
+   "epic_nome": "Titanfall™ 2: Ultimate Edition",
+   "decisao": "mesmo",
+   "steam_id": "1237970",
+   "steam_jogo_id": 45635,
+   "steam_nome": "Titanfall® 2",
+   "candidatos": [
+    "1237970"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:27:33.454Z"
+  },
+  {
+   "epic_id": "titus-the-fox-150ecc",
+   "epic_jogo_id": 5033,
+   "epic_nome": "Titus the Fox: To Marrakech and Back",
+   "decisao": "mesmo",
+   "steam_id": "711230",
+   "steam_jogo_id": 25034,
+   "steam_nome": "Titus the Fox",
+   "candidatos": [
+    "711230"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:22.101Z"
+  },
+  {
+   "epic_id": "toem",
+   "epic_jogo_id": 5041,
+   "epic_nome": "TOEM",
+   "decisao": "mesmo",
+   "steam_id": "1307580",
+   "steam_jogo_id": 48446,
+   "steam_nome": "TOEM: A Photo Adventure",
+   "candidatos": [
+    "1307580"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:32.990Z"
+  },
+  {
+   "epic_id": "tomb-nightmares-8aa2a4",
+   "epic_jogo_id": 3476,
+   "epic_nome": "Pesadelos em tumbas",
+   "decisao": "mesmo",
+   "steam_id": "2999240",
+   "steam_jogo_id": 115390,
+   "steam_nome": "Tomb nightmares",
+   "candidatos": [
+    "2999240"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:07:14.904Z"
+  },
+  {
+   "epic_id": "touch-type-tale",
+   "epic_jogo_id": 5096,
+   "epic_nome": "Touch Type Tale",
+   "decisao": "mesmo",
+   "steam_id": "909470",
+   "steam_jogo_id": 32622,
+   "steam_nome": "Touch Type Tale - Strategic Typing",
+   "candidatos": [
+    "909470"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:16.257Z"
+  },
+  {
+   "epic_id": "trekkingandcamping-655909",
+   "epic_jogo_id": 5137,
+   "epic_nome": "TrekkingAndCamping",
+   "decisao": "mesmo",
+   "steam_id": "1554780",
+   "steam_jogo_id": 58446,
+   "steam_nome": "Trekking and Camping | 远足与露营",
+   "candidatos": [
+    "1554780"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:41.381Z"
+  },
+  {
+   "epic_id": "truberbrook",
+   "epic_jogo_id": 5182,
+   "epic_nome": "Trüberbrook",
+   "decisao": "mesmo",
+   "steam_id": "757300",
+   "steam_jogo_id": 26795,
+   "steam_nome": "Truberbrook / Trüberbrook",
+   "candidatos": [
+    "757300"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:26.997Z"
+  },
+  {
+   "epic_id": "tukoni-forest-keepers-7ef952",
+   "epic_jogo_id": 5184,
+   "epic_nome": "Tukoni: Zeladores da Floresta",
+   "decisao": "mesmo",
+   "steam_id": "2933200",
+   "steam_jogo_id": 112827,
+   "steam_nome": "Tukoni: Forest Keepers",
+   "candidatos": [
+    "2933200"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:33.876Z"
+  },
+  {
+   "epic_id": "undying",
+   "epic_jogo_id": 5231,
+   "epic_nome": "Undying",
+   "decisao": "mesmo",
+   "steam_id": "638990",
+   "steam_jogo_id": 22209,
+   "steam_nome": "UNDYING - \"KINGDOM\"",
+   "candidatos": [
+    "638990"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:28.869Z"
+  },
+  {
+   "epic_id": "valiant-hearts",
+   "epic_jogo_id": 5281,
+   "epic_nome": "Valiant Hearts: The Great War",
+   "decisao": "mesmo",
+   "steam_id": "260230",
+   "steam_jogo_id": 9936,
+   "steam_nome": "Valiant Hearts: The Great War™ / Soldats Inconnus : Mémoires de la Grande Guerre™",
+   "candidatos": [
+    "260230"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:17.957Z"
+  },
+  {
+   "epic_id": "virtual-girlfriend-lia-aurora-edition-a3cfe3",
+   "epic_jogo_id": 6679,
+   "epic_nome": "Aurora Edition",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "1422610",
+    "789720",
+    "3277400",
+    "1211970",
+    "1382380",
+    "2537360"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:30.406Z"
+  },
+  {
+   "epic_id": "vitamin-girl-556979",
+   "epic_jogo_id": 5341,
+   "epic_nome": "Vitamin Girl",
+   "decisao": "mesmo",
+   "steam_id": "718910",
+   "steam_jogo_id": 25342,
+   "steam_nome": "Vitamin Girl / ビタミンガール",
+   "candidatos": [
+    "718910"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:42.019Z"
+  },
+  {
+   "epic_id": "walking-dead-final-season",
+   "epic_jogo_id": 5367,
+   "epic_nome": "Walking Dead Final Season",
+   "decisao": "mesmo",
+   "steam_id": "866800",
+   "steam_jogo_id": 31041,
+   "steam_nome": "The Walking Dead: The Final Season",
+   "candidatos": [
+    "866800"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:18:47.231Z"
+  },
+  {
+   "epic_id": "walking-dead-season-two",
+   "epic_jogo_id": 4960,
+   "epic_nome": "The Walking Dead: Temporada Dois",
+   "decisao": "mesmo",
+   "steam_id": "261030",
+   "steam_jogo_id": 9954,
+   "steam_nome": "The Walking Dead: Season Two",
+   "candidatos": [
+    "261030"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:12:37.877Z"
+  },
+  {
+   "epic_id": "warmsnow-7e3180",
+   "epic_jogo_id": 5402,
+   "epic_nome": "WarmSnow",
+   "decisao": "mesmo",
+   "steam_id": "1296830",
+   "steam_jogo_id": 47985,
+   "steam_nome": "暖雪 Warm Snow",
+   "candidatos": [
+    "1296830"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:19.379Z"
+  },
+  {
+   "epic_id": "water-margindefiance-e38052",
+   "epic_jogo_id": 210241,
+   "epic_nome": "À Margem das Águas: Desafio",
+   "decisao": "mesmo",
+   "steam_id": "4572160",
+   "steam_jogo_id": 174177,
+   "steam_nome": "Water Margin: Defiance",
+   "candidatos": [
+    "4572160"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:13:23.179Z"
+  },
+  {
+   "epic_id": "while-true-learn--deep-edition",
+   "epic_jogo_id": 6798,
+   "epic_nome": "Deep Edition",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "4510650",
+    "3855810"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:22:52.823Z"
+  },
+  {
+   "epic_id": "wildgate-standard-edition-b886b5",
+   "epic_jogo_id": 7594,
+   "epic_nome": "Wildgate - Edição Padrão",
+   "decisao": "mesmo",
+   "steam_id": "3504780",
+   "steam_jogo_id": 135049,
+   "steam_nome": "Wildgate",
+   "candidatos": [
+    "3504780"
+   ],
+   "grupo": "revisao",
+   "categoria": "steam_tem_epic",
+   "decidido_em": "2026-12-01T03:26:20.507Z"
+  },
+  {
+   "epic_id": "wolfenstein-the-old-blood",
+   "epic_jogo_id": 5507,
+   "epic_nome": "Wolfenstein: The Old Blood",
+   "decisao": "mesmo",
+   "steam_id": "350080",
+   "steam_jogo_id": 12536,
+   "steam_nome": "Wolfenstein: The Old Blood",
+   "candidatos": [
+    "354830",
+    "350080"
+   ],
+   "grupo": "revisao",
+   "categoria": "varios_appids",
+   "decidido_em": "2026-12-01T03:25:49.604Z"
+  },
+  {
+   "epic_id": "wrc-11-fia-world-rally-championship-f0749b",
+   "epic_jogo_id": 5539,
+   "epic_nome": "WRC Generations",
+   "decisao": "mesmo",
+   "steam_id": "1953520",
+   "steam_jogo_id": 74744,
+   "steam_nome": "WRC Generations – The FIA WRC Official Game",
+   "candidatos": [
+    "1953520"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:35.106Z"
+  },
+  {
+   "epic_id": "xflight-fpv-drone-08c57c",
+   "epic_jogo_id": 5562,
+   "epic_nome": "XFlight: FPV Drone Simulator",
+   "decisao": "mesmo",
+   "steam_id": "3628070",
+   "steam_jogo_id": 139616,
+   "steam_nome": "X飞行俱乐部：FPV飞行模拟器",
+   "candidatos": [
+    "3628070"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:16:30.084Z"
+  },
+  {
+   "epic_id": "xijiangshipyard-c16d2a",
+   "epic_jogo_id": 5564,
+   "epic_nome": "Xijiang Shipyard",
+   "decisao": "mesmo",
+   "steam_id": "2690180",
+   "steam_jogo_id": 103369,
+   "steam_nome": "西江船厂",
+   "candidatos": [
+    "2690180"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:37.034Z"
+  },
+  {
+   "epic_id": "youcandomino-04e596",
+   "epic_jogo_id": 5585,
+   "epic_nome": "YouCanDomino",
+   "decisao": "mesmo",
+   "steam_id": "2269690",
+   "steam_jogo_id": 86679,
+   "steam_nome": "You Can Do!mino",
+   "candidatos": [
+    "2269690"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:20:21.229Z"
+  },
+  {
+   "epic_id": "zero-parades-ed90f8",
+   "epic_jogo_id": 5605,
+   "epic_nome": "ZERO PARADES: For Dead Spies",
+   "decisao": "mesmo",
+   "steam_id": "2863680",
+   "steam_jogo_id": 110093,
+   "steam_nome": "ZERO PARADES: Director's Cut",
+   "candidatos": [
+    "2863680"
+   ],
+   "grupo": "revisao",
+   "categoria": "edicao",
+   "decidido_em": "2026-12-01T03:24:51.189Z"
+  },
+  {
+   "epic_id": "zidouqianwen-865244",
+   "epic_jogo_id": 5610,
+   "epic_nome": "ZiDouQianWen",
+   "decisao": "mesmo",
+   "steam_id": "2742530",
+   "steam_jogo_id": 105410,
+   "steam_nome": "紫斗千问",
+   "candidatos": [
+    "2742530"
+   ],
+   "grupo": "revisao",
+   "categoria": "nome",
+   "decidido_em": "2026-12-01T03:08:41.820Z"
+  },
+  {
+   "epic_id": "zombie-army-4-dead-war--super-deluxe-edition",
+   "epic_jogo_id": 7380,
+   "epic_nome": "Super Deluxe Edition",
+   "decisao": "diferente",
+   "steam_id": null,
+   "steam_jogo_id": null,
+   "steam_nome": null,
+   "candidatos": [
+    "2872110"
+   ],
+   "grupo": "revisao",
+   "categoria": "mesmo_nome",
+   "decidido_em": "2026-12-01T03:24:08.597Z"
+  }
+ ]
+}

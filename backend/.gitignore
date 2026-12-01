@@ -29,6 +29,8 @@ ENV/
 /data/
 *.json
 !package*.json
+# Decisões da revisão manual da unificação Steam/Epic (versionadas de propósito)
+!ferramentas/dados/unificacao_decisoes.json
 
 # Playwright
 playwright-report/
