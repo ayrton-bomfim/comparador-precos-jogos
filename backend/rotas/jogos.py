@@ -19,6 +19,7 @@ from ..banco_dados import SessionLocal, get_db
 from ..modelos import Jogo, HistoricoPreco, AuditoriaConteudo, Usuario, NotificacaoUsuario
 from ..seguranca.autenticacao import obter_admin_atual, obter_usuario_atual
 from ..coletores.steam_coletor import SteamColetor
+from ..servicos.busca_jogos import filtro_nome, nome_busca_sql, palavras_busca
 from ..servicos.promocoes import em_promocao, estado_promocao, estados_promocao, jogos_em_promocao
 from ..servicos.precos_atuais import garantir_precos_recentes, precos_atuais
 
@@ -113,6 +114,13 @@ def sugerir_jogos_cabecalho(
 
     padrao = f"%{termo}%"
     prefixo = f"{termo}%"
+    # Sem acentos, símbolos e pontuação ("far cry 6" acha "Far Cry® 6").
+    condicao_nome = filtro_nome(termo)
+    if condicao_nome is not None:
+        comeca_com = nome_busca_sql().like(" ".join(palavras_busca(termo)) + "%")
+    else:
+        condicao_nome = func.lower(Jogo.nome).like(padrao)
+        comeca_com = func.lower(Jogo.nome).like(prefixo)
 
     resultados = (
         db.query(
@@ -128,9 +136,9 @@ def sugerir_jogos_cabecalho(
             | AuditoriaConteudo.id.is_(None)
         )
         .filter(_jogo_visivel_catalogo())
-        .filter(func.lower(Jogo.nome).like(padrao))
+        .filter(condicao_nome)
         .order_by(
-            case((func.lower(Jogo.nome).like(prefixo), 0), else_=1),
+            case((comeca_com, 0), else_=1),
             Jogo.nome.asc(),
             Jogo.id.asc(),
         )
@@ -214,9 +222,13 @@ def listar_jogos(
 
     if busca:
         termo_busca = f"%{' '.join(busca.lower().split())}%"
+        # Nome sem acentos, símbolos e pontuação; estúdio e publicadora por trecho, como antes.
+        condicao_nome = filtro_nome(busca)
+        if condicao_nome is None:
+            condicao_nome = func.lower(Jogo.nome).like(termo_busca)
         query_base = query_base.filter(
             or_(
-                func.lower(Jogo.nome).like(termo_busca),
+                condicao_nome,
                 func.lower(Jogo.desenvolvedor).like(termo_busca),
                 func.lower(Jogo.publicadora).like(termo_busca),
             )
@@ -652,20 +664,18 @@ def obter_midia_jogo(jogo_id: int, db: Session = Depends(get_db)):
         try:
             # Uma página da Epic pode representar um BASE_GAME ou uma EDITION.
             for tipo_oferta in ("BASE_GAME", "EDITION"):
-                payload = {
-                    "title": jogo_consulta.nome,
-                    "offerType": tipo_oferta,
-                    "page": 1,
-                    "limit": 20,
-                }
-
-                resposta_epic = requests.post(
+                # A EGDATA só aceita a busca por GET (o POST vira um 303 para o GET)
+                # e, sem chave, no máximo 28 ofertas por página.
+                resposta_epic = requests.get(
                     EGDATA_SEARCH_URL,
                     params={
                         "country": EGDATA_COUNTRY,
                         "locale": EGDATA_LOCALE,
+                        "title": jogo_consulta.nome,
+                        "offerType": tipo_oferta,
+                        "page": 1,
+                        "limit": 20,
                     },
-                    json=payload,
                     timeout=15,
                 )
                 resposta_epic.raise_for_status()
@@ -1506,11 +1516,14 @@ def buscar_jogos(termo: str, db: Session = Depends(get_db)):
     Returns:
         list: Lista de jogos que correspondem ao termo.
     """
+    condicao_nome = filtro_nome(termo)
+    if condicao_nome is None:
+        condicao_nome = Jogo.nome.ilike(f"%{termo}%")
     jogos = (
         db.query(Jogo)
         .filter(
             or_(
-                Jogo.nome.ilike(f"%{termo}%"),
+                condicao_nome,
                 Jogo.desenvolvedor.ilike(f"%{termo}%"),
                 Jogo.publicadora.ilike(f"%{termo}%"),
             )

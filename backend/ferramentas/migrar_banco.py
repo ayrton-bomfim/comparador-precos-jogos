@@ -13,6 +13,7 @@ Execução, a partir da raiz do projeto:
 from sqlalchemy import text
 
 from ..banco_dados import engine
+from ..servicos.busca_jogos import expressao_nome_busca
 
 MIGRACOES = [
     (
@@ -129,6 +130,15 @@ MIGRACOES = [
             SELECT 1 FROM favoritos f
             WHERE f.usuario_id = a.usuario_id AND f.jogo_id = a.jogo_id
         );
+        """,
+    ),
+    (
+        "2026-12-01: índice da busca por nome sem acentos, símbolos e pontuação",
+        # A busca do catálogo compara o nome normalizado (servicos/busca_jogos.py);
+        # sem este índice de trigramas ela leria a tabela inteira a cada consulta.
+        f"""
+        CREATE INDEX IF NOT EXISTS ix_jogos_nome_busca_trgm
+            ON jogos USING gin (({expressao_nome_busca("nome")}) gin_trgm_ops);
         """,
     ),
 ]
