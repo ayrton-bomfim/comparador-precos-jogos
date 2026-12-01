@@ -50,6 +50,8 @@ URL_IMAGENS = "https://shared.akamai.steamstatic.com/store_item_assets/"
 
 MARCO_STEAM = "steam_applist_desde"
 MARCO_EPIC = "epic_busca_desde"
+# Início da janela de ofertas da Epic que a busca sem chave da EGDATA não alcançou.
+MARCO_EPIC_LACUNA = "epic_busca_lacuna_desde"
 
 LOTE_GETITEMS = 50
 WORKERS_GETITEMS = 4
@@ -75,6 +77,10 @@ def gravar_marco(db, chave, valor):
         INSERT INTO controle_coleta (chave, valor, atualizado_em) VALUES (:c, :v, now())
         ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now()
     """), {"c": chave, "v": str(valor)})
+
+
+def apagar_marco(db, chave):
+    db.execute(text("DELETE FROM controle_coleta WHERE chave = :c"), {"c": chave})
 
 
 # --------------------------------------------------------------- HTTP Steam
@@ -476,17 +482,38 @@ def descobrir_epic(db):
         base = (ultimo or datetime.now(timezone.utc)) - timedelta(days=1)
         desde = base.strftime("%Y-%m-%dT%H:%M:%SZ")
     inicio_consulta = datetime.now(timezone.utc)
-    print(f"\nEpic: ofertas modificadas desde {desde[:16].replace('T', ' ')} (EGDATA)...")
 
     # Pausa de 3s entre páginas: a EGDATA segura (tarpit) consultas em sequência rápida.
-    resultado = EpicCatalogo(pausa_paginas=3.0).coletar(desde=desde)
+    catalogo = EpicCatalogo(pausa_paginas=3.0)
+    # Sem chave, a EGDATA só devolve as ofertas mais recentes; o que ficou de fora é
+    # guardado em MARCO_EPIC_LACUNA e recuperado na primeira coleta com chave.
+    lacuna = ler_marco(db, MARCO_EPIC_LACUNA)
+    consulta_desde = desde
+    if lacuna and catalogo.com_chave and lacuna < desde:
+        consulta_desde = lacuna
+        print(f"\nEpic: recuperando as ofertas que ficaram sem cobertura desde {lacuna[:16].replace('T', ' ')}.")
+    print(f"\nEpic: ofertas modificadas desde {consulta_desde[:16].replace('T', ' ')} (EGDATA)...")
+
+    resultado = catalogo.coletar(desde=consulta_desde)
     jogos = resultado.get("jogos") or []
     print(f"Epic: {resultado.get('ofertas_recebidas', 0)} ofertas modificadas, {len(jogos)} jogos aproveitáveis.")
 
-    resumo = {"ofertas_modificadas": resultado.get("ofertas_recebidas", 0), "aproveitaveis": len(jogos)}
+    resumo = {"ofertas_modificadas": resultado.get("ofertas_recebidas", 0), "aproveitaveis": len(jogos),
+              "acesso_egdata": resultado.get("acesso")}
     if jogos:
         cadastro = cadastrar_catalogo(db, jogos)
         resumo.update({k: v for k, v in cadastro.items() if isinstance(v, int)})
+    if resultado.get("cobertura_incompleta"):
+        inicio_lacuna = min(lacuna, consulta_desde) if lacuna else consulta_desde
+        gravar_marco(db, MARCO_EPIC_LACUNA, inicio_lacuna)
+        resumo["cobertura_incompleta"] = True
+        print(f"⚠️ Epic: sem chave da EGDATA, a busca só alcança as ofertas mais recentes. As modificadas desde "
+              f"{inicio_lacuna[:16].replace('T', ' ')} podem ter ficado de fora; com EGDATA_API_KEY no .env, "
+              "a próxima coleta recupera essa janela sozinha.")
+    elif lacuna and consulta_desde <= lacuna:
+        apagar_marco(db, MARCO_EPIC_LACUNA)
+        resumo["lacuna_recuperada"] = True
+        print("Epic: a janela que tinha ficado sem cobertura foi recuperada.")
     gravar_marco(db, MARCO_EPIC, (inicio_consulta - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     db.commit()
     return resumo

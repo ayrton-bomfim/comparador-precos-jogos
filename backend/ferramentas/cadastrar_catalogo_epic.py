@@ -25,6 +25,7 @@ Cadastro completo:
 from __future__ import annotations
 
 import argparse
+import re
 import unicodedata
 from datetime import datetime, timezone, timedelta
 from typing import Any
@@ -32,7 +33,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from ..banco_dados import SessionLocal
-from ..servicos.identidade_jogos import appids_steam_das_ofertas_epic, nomes_compativeis
+from ..servicos.identidade_jogos import appids_steam_das_ofertas_epic, nome_generico, nomes_compativeis
 from ..modelos import (
     EpicCatalogo as EpicCatalogoModel,
     EpicOferta,
@@ -643,6 +644,70 @@ def _salvar_oferta(
     return oferta, criada
 
 
+_PALAVRAS_MINUSCULAS = {"a", "an", "and", "of", "the", "on", "in", "to", "for", "at", "by", "de", "do", "da", "dos",
+                        "das", "e", "em", "o", "os", "as"}
+_ROTULOS_NO_SLUG = {"base", "game", "deluxe", "edition", "special", "standard", "ultimate", "gold", "complete",
+                    "premium", "definitive", "demo", "playtest", "edicao", "especial", "padrao"}
+
+
+def _nomes_base_por_namespace(indices, jogos):
+    """{namespace Epic: nome do jogo base}, das ofertas BASE_GAME já cadastradas e das da carga."""
+    nomes = {}
+    for dados in jogos:
+        if (str(dados.get("epic_offer_type") or "").upper() == "BASE_GAME" and dados.get("epic_namespace")
+                and dados.get("nome") and not nome_generico(dados["nome"])):
+            nomes.setdefault(dados["epic_namespace"], str(dados["nome"]).strip())
+    for oferta in indices["ofertas_por_offer_id"].values():
+        if ((oferta.tipo or "").upper() == "BASE_GAME" and oferta.sandbox_id and oferta.titulo
+                and not nome_generico(oferta.titulo)):
+            nomes.setdefault(oferta.sandbox_id, oferta.titulo.strip())
+    return nomes
+
+
+def _nome_pelo_slug(epic_id):
+    """Último recurso: o nome do jogo tirado do slug da página.
+
+    "earth-fire-and-wind-base-game-5205a2" -> "Earth Fire and Wind"; slugs com o nome
+    repetido ("agatha-...-express-agatha-...-express-deluxe-edition-fde315") ficam com uma cópia.
+    """
+    slug = re.sub(r"-[0-9a-f]{6}$", "", (epic_id or "").split("--", 1)[0].lower())
+    palavras = [p for p in slug.split("-") if p]
+    while palavras and palavras[-1] in _ROTULOS_NO_SLUG:
+        palavras.pop()
+    metade = len(palavras) // 2
+    if metade and len(palavras) % 2 == 0 and palavras[:metade] == palavras[metade:]:
+        palavras = palavras[:metade]
+    if not palavras:
+        return None
+    return " ".join(p if i and p in _PALAVRAS_MINUSCULAS else p.capitalize() for i, p in enumerate(palavras))
+
+
+def _nome_para_card(indices, dados, nomes_base_por_namespace):
+    """Nome do card quando a oferta só tem um rótulo ("Deluxe Edition", "Base Game", "Edição Especial").
+
+    Procura o jogo base pelo slug ("roguebook--deluxe-edition" -> card "roguebook"), depois por
+    uma oferta BASE_GAME do mesmo namespace e, por último, monta o nome a partir do slug.
+    Resultado: "Roguebook - Deluxe Edition".
+    """
+    nome = str(dados.get("nome") or "").strip()
+    if not nome or not nome_generico(nome):
+        return nome
+    epic_id = str(dados.get("epic_id") or "")
+    base = None
+    if "--" in epic_id:
+        jogo_base = indices["jogos_por_epic_id"].get(epic_id.split("--", 1)[0])
+        if jogo_base is not None and jogo_base.nome and not nome_generico(jogo_base.nome):
+            base = jogo_base.nome
+    if base is None:
+        base = nomes_base_por_namespace.get(dados.get("epic_namespace"))
+    if base is None:
+        base = _nome_pelo_slug(epic_id)
+    if not base:
+        return nome
+    base = re.sub(r"\s+(?:edição\s+standard|standard\s+edition)$", "", base, flags=re.IGNORECASE).strip(" -")
+    return f"{base} - {nome}" if base else nome
+
+
 def _buscar_vinculos_steam(indices, jogos):
     """{offer_id: (itad_id, [AppIDs Steam])} para as ofertas da carga.
 
@@ -716,6 +781,11 @@ def cadastrar_catalogo(
     vinculos_steam = _buscar_vinculos_steam(indices, jogos)
     vinculados_steam = 0
 
+    # Ofertas de edição chamadas só "Deluxe Edition" ou "Base Game" viravam cards sem
+    # o nome do jogo quando o jogo base não vinha na mesma carga.
+    nomes_base_ns = _nomes_base_por_namespace(indices, jogos)
+    renomeados = 0
+
     # Primeira fase: encontrar/criar/atualizar os Jogo.
     itens_processados = []
 
@@ -729,6 +799,7 @@ def cadastrar_catalogo(
                 vinculados_steam += 1
 
         itad_id = (vinculos_steam.get(dados.get("epic_offer_id")) or (None,))[0]
+        nome_antes = jogo.nome if jogo is not None else None
 
         if jogo is None:
             jogo = _criar_jogo(dados)
@@ -744,6 +815,13 @@ def cadastrar_catalogo(
             )
             _atualizar_jogo(jogo, dados)
             atualizados += 1
+
+        if not jogo.steam_id and nome_generico(jogo.nome or ""):
+            nome_card = _nome_para_card(indices, dados, nomes_base_ns)
+            if nome_card and nome_card != jogo.nome:
+                jogo.nome = nome_card[:255]
+                if jogo.nome != nome_antes:
+                    renomeados += 1
 
         if itad_id and not jogo.itad_id:
             jogo.itad_id = itad_id
@@ -896,6 +974,7 @@ def cadastrar_catalogo(
     resultado = {
         "jogos_novos": novos,
         "jogos_vinculados_steam": vinculados_steam,
+        "jogos_renomeados_nome_generico": renomeados,
         "jogos_atualizados": atualizados,
         "catalogos_novos": catalogos_novos,
         "catalogos_atualizados": catalogos_atualizados,

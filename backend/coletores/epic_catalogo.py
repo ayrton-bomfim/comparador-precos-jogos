@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 import re
 import time
 import unicodedata
@@ -12,12 +13,22 @@ import requests
 
 
 class EpicCatalogo:
-    """Consulta BASE_GAME, EDITION e EXPERIENCE da EGData e devolve jogos normalizados, sem persistir no BD."""
+    """Consulta BASE_GAME, EDITION e EXPERIENCE da EGData e devolve jogos normalizados, sem persistir no BD.
+
+    Desde 24/11/2026 a EGDATA limita a busca sem chave (/search/v2/search) a 28 ofertas
+    por página e 10 páginas (HTTP 403 "MIGRATE_TO_V1" acima disso). Com EGDATA_API_KEY
+    (chave gratuita em https://devs.egdata.app), a busca usa /v1/search, com páginas de
+    100 e sem limite de páginas. Sem chave, o coletor respeita o limite e informa quando
+    não alcançou tudo (cobertura_incompleta).
+    """
 
     URL_BUSCA = "https://api.egdata.app/search/v2/search"
+    URL_BUSCA_V1 = "https://api.egdata.app/v1/search"
     PAIS = "BR"
     LOCALE = "pt-BR"
     LIMITE_PAGINA = 100
+    LIMITE_PAGINA_ANONIMO = 28
+    MAX_PAGINAS_ANONIMO = 10
     TIMEOUT = 30
 
     def __init__(
@@ -26,16 +37,49 @@ class EpicCatalogo:
         pausa_paginas: float = 0.15,
         max_tentativas: int = 4,
         pausa_retry: float = 2.0,
+        chave_api: str | None = None,
     ):
         self.timeout = timeout or self.TIMEOUT
         self.pausa_paginas = pausa_paginas
         self.max_tentativas = max(1, max_tentativas)
         self.pausa_retry = max(0.0, pausa_retry)
+        self.chave_api = (chave_api if chave_api is not None else os.getenv("EGDATA_API_KEY") or "").strip()
+        self.url_busca = self.URL_BUSCA_V1 if self.chave_api else self.URL_BUSCA
+        self.limite_pagina = self.LIMITE_PAGINA if self.chave_api else self.LIMITE_PAGINA_ANONIMO
+        self.max_paginas_api = None if self.chave_api else self.MAX_PAGINAS_ANONIMO
         self.session = requests.Session()
         self.session.headers.update({
             "Accept": "application/json",
             "User-Agent": "Mozilla/5.0 (DESCTRL; comparador de precos)",
         })
+        if self.chave_api:
+            self.session.headers["X-API-Key"] = self.chave_api
+
+    @property
+    def com_chave(self) -> bool:
+        return bool(self.chave_api)
+
+    @staticmethod
+    def _normalizar_resposta(dados: Any) -> dict[str, Any]:
+        """{"offers": [...], "total": n}. A busca sem chave já responde assim; a v1 pode
+        embrulhar a lista em "data"/"items" e o total em "meta"."""
+        if not isinstance(dados, dict):
+            return {"offers": [], "total": None}
+        interno = dados.get("data")
+        ofertas = dados.get("offers")
+        if ofertas is None and isinstance(interno, dict):
+            ofertas = interno.get("offers") or interno.get("items") or interno.get("results")
+        if ofertas is None and isinstance(interno, list):
+            ofertas = interno
+        if ofertas is None:
+            ofertas = dados.get("items") or dados.get("results") or []
+        total = dados.get("total")
+        if total is None:
+            for meta in (dados.get("meta"), dados.get("pagination"), interno if isinstance(interno, dict) else None):
+                if isinstance(meta, dict) and (meta.get("total") is not None or meta.get("totalCount") is not None):
+                    total = meta.get("total") if meta.get("total") is not None else meta.get("totalCount")
+                    break
+        return {"offers": ofertas or [], "total": total}
 
     @staticmethod
     def _normalizar_texto(valor: Any) -> str:
@@ -437,6 +481,10 @@ class EpicCatalogo:
         categorias = set(oferta.get("categories") or [])
         offer_type = str(oferta.get("offerType") or "").upper()
 
+        # Demo publicada como EDITION do jogo ("Demo", slug "...--demo") não é um jogo à venda.
+        if offer_type == "EDITION" and cls._eh_demo(oferta):
+            return False
+
         # BASE_GAME e EDITION seguem a regra principal da categoria games.
         if offer_type in {"BASE_GAME", "EDITION"}:
             if "games" in categorias:
@@ -465,6 +513,14 @@ class EpicCatalogo:
 
         # As exceções existentes são específicas de BASE_GAME.
         return offer_type == "BASE_GAME" and chave in cls.EXCECOES_JOGOS_APPLICATION
+
+    TITULOS_DEMO = {"demo", "playtest", "demonstracao", "versao de demonstracao", "trial", "free trial"}
+
+    @classmethod
+    def _eh_demo(cls, oferta: dict[str, Any]) -> bool:
+        titulo = cls._normalizar_texto(oferta.get("title"))
+        page_slug = cls._extrair_page_slug(oferta) or ""
+        return titulo in cls.TITULOS_DEMO or bool(re.search(r"(?:^|-)(?:demo|playtest)$", page_slug))
 
     @staticmethod
     def _extrair_preco(oferta: dict[str, Any]) -> dict[str, Any]:
@@ -708,7 +764,7 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
             "sortBy": "lastModifiedDate",
             "sortDir": "desc",
             "page": pagina,
-            "limit": self.LIMITE_PAGINA,
+            "limit": self.limite_pagina,
         }
 
         ultima_excecao: Exception | None = None
@@ -716,11 +772,26 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
         for tentativa in range(1, self.max_tentativas + 1):
             try:
                 resposta = self.session.get(
-                    self.URL_BUSCA,
+                    self.url_busca,
                     params=parametros,
                     timeout=self.timeout,
                     allow_redirects=False,
                 )
+
+                # 401/403 não melhoram com nova tentativa: chave inválida ou limite do
+                # acesso sem chave. A mensagem da EGDATA explica o motivo.
+                if resposta.status_code in (401, 403):
+                    try:
+                        corpo = resposta.json()
+                    except ValueError:
+                        corpo = {}
+                    erro = corpo.get("error") if isinstance(corpo, dict) else None
+                    detalhe = (erro.get("message") if isinstance(erro, dict) else None) or (
+                        corpo.get("detail") if isinstance(corpo, dict) else None)
+                    raise RuntimeError(
+                        f"EGDATA recusou a busca (HTTP {resposta.status_code}, "
+                        f"{'com' if self.com_chave else 'sem'} chave): {detalhe or resposta.text[:200]}"
+                    )
 
                 # 500/502/503/504 podem ser falhas transitórias do serviço.
                 # 429 também merece retry, respeitando Retry-After quando existir.
@@ -745,7 +816,7 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
                     continue
 
                 resposta.raise_for_status()
-                return resposta.json()
+                return self._normalizar_resposta(resposta.json())
 
             except requests.RequestException as erro:
                 ultima_excecao = erro
@@ -792,12 +863,16 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
             "EDITION": 0,
             "EXPERIENCE": 0,
         }
+        # Tipo -> oferta mais antiga alcançada quando o limite do acesso sem chave
+        # parou a paginação antes do fim (ou antes de `desde`).
+        incompletos: dict[str, str] = {}
         inicio_coleta = time.perf_counter()
 
-        print("\nColeta do catálogo Epic:")
+        print(f"\nColeta do catálogo Epic ({'com chave, /v1/search' if self.com_chave else 'sem chave, limite de 28 por página e 10 páginas'}):")
 
         for offer_type in ("BASE_GAME", "EDITION", "EXPERIENCE"):
             pagina = 1
+            mais_antiga_tipo = ""
             print(f"\n  Tipo: {offer_type}")
 
             while True:
@@ -805,6 +880,14 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
                     max_paginas is not None
                     and paginas_por_tipo[offer_type] >= max_paginas
                 ):
+                    break
+
+                if self.max_paginas_api is not None and pagina > self.max_paginas_api:
+                    incompletos[offer_type] = mais_antiga_tipo
+                    print(
+                        f"    ⚠️ Limite do acesso sem chave da EGDATA ({self.max_paginas_api} páginas): "
+                        f"ofertas mais antigas que {mais_antiga_tipo[:16].replace('T', ' ')} ficaram de fora."
+                    )
                     break
 
                 inicio_pagina = time.perf_counter()
@@ -829,7 +912,7 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
 
                 if total_tipo:
                     total_paginas_api = math.ceil(
-                        total_tipo / self.LIMITE_PAGINA
+                        total_tipo / self.limite_pagina
                     )
                     percentual = min(
                         100.0,
@@ -851,10 +934,10 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
                 if not ofertas:
                     break
 
-                if desde is not None:
-                    mais_antiga = min(str(o.get("lastModifiedDate") or "") for o in ofertas)
-                    if mais_antiga < desde:
-                        break
+                mais_antiga = min(str(o.get("lastModifiedDate") or "") for o in ofertas)
+                mais_antiga_tipo = min(mais_antiga_tipo, mais_antiga) if mais_antiga_tipo else mais_antiga
+                if desde is not None and mais_antiga < desde:
+                    break
 
                 if total_tipo is not None:
                     coletadas_tipo = sum(
@@ -865,7 +948,7 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
                     if coletadas_tipo >= total_tipo:
                         break
 
-                if len(ofertas) < self.LIMITE_PAGINA:
+                if len(ofertas) < self.limite_pagina:
                     break
 
                 pagina += 1
@@ -954,6 +1037,9 @@ oferta: dict[str, Any], motivos: list[str]) -> dict[str, Any]:
             "totais_por_tipo": totais_por_tipo,
             "paginas_consultadas": sum(paginas_por_tipo.values()),
             "paginas_por_tipo": paginas_por_tipo,
+            "acesso": "chave" if self.com_chave else "sem_chave",
+            "cobertura_incompleta": bool(incompletos),
+            "incompletos_por_tipo": incompletos,
             "ofertas_recebidas": len(todas),
             "ofertas_elegiveis": len(elegiveis),
             "descartadas_sem_page_slug": len(sem_page_slug),
