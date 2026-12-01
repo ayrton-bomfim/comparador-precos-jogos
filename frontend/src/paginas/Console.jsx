@@ -144,8 +144,7 @@ function Console() {
             <span className="eyebrow">CONSOLE</span>
             <h1>Jogos de PlayStation</h1>
             <p>
-              Preços da PlayStation Store brasileira para PS4 e PS5. Esta área é separada do
-              catálogo de PC: no console os preços e as promoções seguem outras regras.
+              Acompanhe os preços e as promoções de PS4 e PS5 na PlayStation Store.
             </p>
           </div>
         </section>
