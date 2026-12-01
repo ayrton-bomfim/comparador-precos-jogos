@@ -61,6 +61,7 @@ ETAPAS = (
     ("catalogo", "Catálogo"),
     ("steam", "Steam"),
     ("epic", "Epic"),
+    ("playstation", "PlayStation (console)"),
     ("alertas", "Alertas de preço"),
     ("limpeza", "Limpeza de promoções"),
     ("precos_atuais", "Preços atuais do catálogo"),

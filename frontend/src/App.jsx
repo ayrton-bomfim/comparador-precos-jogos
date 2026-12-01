@@ -7,6 +7,8 @@ import Inicio from './paginas/Inicio'
 import Jogos from './paginas/Jogos'
 import DetalhesJogo from './paginas/DetalhesJogo'
 import Ofertas from './paginas/Ofertas'
+import Console from './paginas/Console'
+import DetalhesConsole from './paginas/DetalhesConsole'
 import Sobre from './paginas/Sobre'
 import Arquitetura from './paginas/Arquitetura'
 import Login from './paginas/Login'
@@ -22,6 +24,12 @@ import { useAuth } from './contextos/AuthContext'
 import { useTema } from './contextos/TemaContext'
 import Rodape from './componentes/Rodape'
 import NotificacoesConquistas from './componentes/NotificacoesConquistas'
+
+// A página de ofertas virou "Previsões": links antigos (/ofertas?jogo=...) continuam funcionando.
+function RedirecionarOfertas() {
+  const location = useLocation()
+  return <Navigate to={`/previsoes${location.search}`} replace />
+}
 
 function RedirecionarSessaoExpirada() {
   const {
@@ -228,7 +236,10 @@ function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/jogos" element={<Jogos />} />
         <Route path="/jogos/:id" element={<DetalhesJogo />} />
-        <Route path="/ofertas" element={<Ofertas />} />
+        <Route path="/previsoes" element={<Ofertas />} />
+        <Route path="/ofertas" element={<RedirecionarOfertas />} />
+        <Route path="/console" element={<Console />} />
+        <Route path="/console/:id" element={<DetalhesConsole />} />
         <Route path="/sobre" element={<Sobre />} />
         <Route path="/arquitetura" element={<Arquitetura />} />
         <Route path="/login" element={<Login />} />

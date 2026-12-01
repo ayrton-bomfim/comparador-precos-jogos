@@ -15,7 +15,7 @@ from .seguranca.rate_limit import limiter
 import os
 from .rotas import (
     jogos, comparador, auth, curadoria, favoritos,
-    conquistas, alertas_preco, notificacoes, seguranca_conta, feedback
+    conquistas, alertas_preco, notificacoes, seguranca_conta, feedback, console
 )
 
 # A cada minuto, recalcula os caches da página inicial que estão perto de vencer.
@@ -82,6 +82,7 @@ app.include_router(notificacoes.router)
 app.include_router(seguranca_conta.router)
 app.include_router(feedback.router)
 app.include_router(feedback.admin_router)
+app.include_router(console.router)
 
 @app.get("/")
 def root():

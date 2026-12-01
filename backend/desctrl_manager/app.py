@@ -369,6 +369,7 @@ class Manager(tk.Tk):
             "catalogo": "jogos novos na Steam e na Epic e reavaliação dos não lançados e fora de venda",
             "steam": "preços de ~91 mil jogos via GetItems em lote (≈5 min de consulta)",
             "epic": "preços de ~6,5 mil ofertas via ITAD, com conferência na EGDATA (≈2 min)",
+            "playstation": "catálogo e preços de ~13 mil jogos de PS4/PS5 para a área de console (≈15 min)",
             "alertas": "avalia os alertas de preço dos usuários e envia e-mails",
             "limpeza": "tira da vitrine e das recomendações promoções que acabaram",
             "precos_atuais": "recalcula o preço atual de cada jogo mostrado no catálogo",

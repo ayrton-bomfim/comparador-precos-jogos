@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import Cabecalho from '../componentes/Cabecalho'
+import CardConsole from '../componentes/CardConsole'
 import CarrosselJogos from '../componentes/CarrosselJogos'
 import DestaqueInicio from '../componentes/DestaqueInicio'
 import VitrineBrasil from '../componentes/VitrineBrasil'
 import { API_JOGOS_URL, buscarComRetentativa } from '../servicos/api'
+import { buscarVitrineConsole } from '../servicos/console'
+
+const renderCardConsole = (jogo) => <CardConsole jogo={jogo} />
 
 const PASSOS_COMO_FUNCIONA = [
   ['Coletamos', 'Os preços da Steam e da Epic Games Store são consultados periodicamente e guardados num histórico.'],
@@ -20,6 +24,8 @@ function Inicio() {
   const [panoramaBrasil, setPanoramaBrasil] = useState(null)
   const [erroVitrine, setErroVitrine] = useState(false)
   const [versaoCarga, setVersaoCarga] = useState(0)
+  // Área de console: seções próprias, separadas das de PC.
+  const [vitrineConsole, setVitrineConsole] = useState(null)
 
   useEffect(() => {
     let ativo = true
@@ -61,6 +67,12 @@ function Inicio() {
     carregar('/vitrine/resumo', setResumo)
     carregar('/vitrine/destaques', (dados) => setDestaques(Array.isArray(dados) ? dados : []))
     carregar('/vitrine/brasil', setPanoramaBrasil)
+    buscarVitrineConsole()
+      .then((dados) => { if (ativo) setVitrineConsole(dados) })
+      .catch((erro) => {
+        console.error('Erro ao carregar as seções de console:', erro)
+        if (ativo) setVitrineConsole({})
+      })
     return () => { ativo = false }
   }, [versaoCarga])
 
@@ -123,6 +135,33 @@ function Inicio() {
           )}
         />
 
+        <SecaoJogos
+          eyebrow="CONSOLE · PLAYSTATION"
+          titulo="Promoções no PlayStation"
+          jogos={vitrineConsole?.promocoes || []}
+          destino="/console?preco=promocao"
+          ocultarSeVazia={vitrineConsole !== null}
+          renderCard={renderCardConsole}
+        />
+
+        <SecaoJogos
+          eyebrow="CONSOLE · PLAYSTATION"
+          titulo="Lançamentos no PS4 e PS5"
+          jogos={vitrineConsole?.lancamentos || []}
+          destino="/console?ordenacao=recentes"
+          ocultarSeVazia={vitrineConsole !== null}
+          renderCard={renderCardConsole}
+        />
+
+        <SecaoJogos
+          eyebrow="CONSOLE · PS PLUS"
+          titulo="Vantagens para assinantes PS Plus"
+          jogos={vitrineConsole?.assinantes || []}
+          destino="/console?preco=ps-plus"
+          ocultarSeVazia={vitrineConsole !== null}
+          renderCard={renderCardConsole}
+        />
+
         <section className="secao secao-como-funciona" aria-labelledby="titulo-como-funciona">
           <div className="secao-cabecalho">
             <div>
@@ -154,6 +193,7 @@ function SecaoJogos({
   classeExtra = '',
   ocultarSeVazia = false,
   selo = null,
+  renderCard = null,
 }) {
   // Depois do carregamento, uma seção sem jogos some em vez de mostrar um carrossel vazio.
   if (ocultarSeVazia && !jogos.length) return null
@@ -175,6 +215,7 @@ function SecaoJogos({
         jogos={jogos}
         mostrarDesconto={mostrarDesconto}
         selo={selo}
+        renderCard={renderCard}
       />
     </section>
   )

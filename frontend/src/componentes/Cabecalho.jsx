@@ -394,14 +394,21 @@ function Cabecalho({ tema: temaProp, setTema: setTemaProp }) {
           to="/jogos"
           className={({ isActive }) => (isActive ? 'ativo' : '')}
         >
-          Jogos
+          PC
         </NavLink>
 
         <NavLink
-          to="/ofertas"
+          to="/console"
           className={({ isActive }) => (isActive ? 'ativo' : '')}
         >
-          Ofertas
+          Console
+        </NavLink>
+
+        <NavLink
+          to="/previsoes"
+          className={({ isActive }) => (isActive ? 'ativo' : '')}
+        >
+          Previsões
         </NavLink>
 
         <NavLink
@@ -699,10 +706,13 @@ function Cabecalho({ tema: temaProp, setTema: setTemaProp }) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v12h5v-7h3v7h5V9"/></svg><span>Início</span>
               </NavLink>
               <NavLink to="/jogos" onClick={() => setMenuMobileAberto(false)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 3l1 4a2.5 2.5 0 0 1-4.2 2.3L15 15H9l-2.6 2.3A2.5 2.5 0 0 1 2.2 15l1-4A4 4 0 0 1 7 8Z"/><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 14h.01"/></svg><span>Jogos</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>PC</span>
               </NavLink>
-              <NavLink to="/ofertas" onClick={() => setMenuMobileAberto(false)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13 13 20.5 3.5 11V3.5H11Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Ofertas</span>
+              <NavLink to="/console" onClick={() => setMenuMobileAberto(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 3l1 4a2.5 2.5 0 0 1-4.2 2.3L15 15H9l-2.6 2.3A2.5 2.5 0 0 1 2.2 15l1-4A4 4 0 0 1 7 8Z"/><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 14h.01"/></svg><span>Console</span>
+              </NavLink>
+              <NavLink to="/previsoes" onClick={() => setMenuMobileAberto(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg><span>Previsões</span>
               </NavLink>
               <NavLink to="/sobre" onClick={() => setMenuMobileAberto(false)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-1.9 1.3-1.9 3M12 17.5h.01"/></svg><span>Sobre</span>
