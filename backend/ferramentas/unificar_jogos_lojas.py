@@ -24,9 +24,11 @@ Como o par é encontrado:
 Revisão manual: as decisões ficam em dados/unificacao_decisoes.json (ou no
 arquivo de --decisoes), uma por card só-Epic (epic_id). "mesmo" une o card ao
 jogo da Steam indicado (steam_id) quando os dois ainda estão separados;
-"diferente" tira o par dos automáticos e da revisão; "duvida" continua na
-revisão. Decisões que não dá para aplicar (o jogo da Steam já tem outra oferta
-da Epic, por exemplo) são listadas para resolver à mão.
+"diferente" (outro jogo) e "edicao" (o mesmo jogo, mas outra edição, como
+Deluxe x padrão, que continua em card próprio) tiram o par dos automáticos e
+da revisão; "duvida" continua na revisão. Decisões que não dá para aplicar (o
+jogo da Steam já tem outra oferta da Epic, por exemplo) são listadas para
+resolver à mão.
 
 Na união, o jogo da Steam é mantido e recebe os dados, ofertas, histórico
 Epic, favoritos, alertas, auditorias e itens de vitrine do jogo da Epic, que
@@ -206,7 +208,7 @@ def carregar_decisoes(caminho):
         return {}
     decisoes = {}
     for decisao in json.loads(caminho.read_text(encoding="utf-8")).get("decisoes", []):
-        if decisao.get("decisao") not in ("mesmo", "diferente", "duvida"):
+        if decisao.get("decisao") not in ("mesmo", "diferente", "edicao", "duvida"):
             raise ValueError(f"Decisão inválida em {caminho}: {decisao}")
         decisoes[str(decisao["epic_id"])] = {
             **decisao,
@@ -220,17 +222,19 @@ def aplicar_decisoes(conexao, pares, revisao, decisoes, itad_por_jogo):
     """Aplica a revisão manual. Retorna (pares, revisao, resumo).
 
     "mesmo" vira par a unir (critério "revisao_manual") se o card só-Epic e o
-    jogo só-Steam ainda existem separados; "diferente" tira o par dos
-    automáticos e da revisão (se surgir um candidato novo, o card volta à
-    revisão); "duvida" continua na revisão.
+    jogo só-Steam ainda existem separados; "diferente" e "edicao" (mesmo jogo,
+    outra edição, que fica em card próprio) tiram o par dos automáticos e da
+    revisão (se surgir um candidato novo, o card volta à revisão); "duvida"
+    continua na revisão.
     """
-    resumo = {"confirmados": [], "vetados": [], "diferentes": 0, "duvidas": 0, "sem_acao": []}
+    resumo = {"confirmados": [], "vetados": [], "diferentes": 0, "edicoes": 0, "duvidas": 0, "sem_acao": []}
     if not decisoes:
         return pares, revisao, resumo
 
     def descartado(epic_id, appids):
         decisao = decisoes.get(epic_id)
-        return decisao is not None and decisao["decisao"] == "diferente" and set(appids) <= decisao["candidatos"]
+        return (decisao is not None and decisao["decisao"] in ("diferente", "edicao")
+                and set(appids) <= decisao["candidatos"])
 
     confirmadas = {e: d for e, d in decisoes.items() if d["decisao"] == "mesmo" and d["steam_id"]}
     mantidos = []
@@ -286,7 +290,7 @@ def aplicar_decisoes(conexao, pares, revisao, decisoes, itad_por_jogo):
         if item["epic_id"] in epics_em_pares:
             continue
         if descartado(item["epic_id"], [a for a in str(item.get("steam_id") or "").split(";") if a]):
-            resumo["diferentes"] += 1
+            resumo["edicoes" if decisao["decisao"] == "edicao" else "diferentes"] += 1
             continue
         if decisao is not None and decisao["decisao"] == "duvida":
             resumo["duvidas"] += 1
@@ -474,8 +478,10 @@ def main():
         print(f"  Confirmados como o mesmo jogo (entram na união): {len(resumo['confirmados'])}")
         print(f"  Vetados entre os automáticos: {len(resumo['vetados'])}")
         for par in resumo["vetados"]:
-            print(f"    Epic '{par['epic_nome']}' -> Steam '{par['steam_nome']}'")
+            motivo = "edição diferente" if decisoes[par["epic_id"]]["decisao"] == "edicao" else "jogos diferentes"
+            print(f"    Epic '{par['epic_nome']}' -> Steam '{par['steam_nome']}' ({motivo})")
         print(f"  Decididos como jogos diferentes (saem da revisão): {resumo['diferentes']}")
+        print(f"  Decididos como outra edição do mesmo jogo (ficam em cards separados): {resumo['edicoes']}")
         print(f"  Marcados como dúvida (continuam na revisão): {resumo['duvidas']}")
         if resumo["sem_acao"]:
             print(f"  Sem como aplicar, resolver à mão: {len(resumo['sem_acao'])}")
