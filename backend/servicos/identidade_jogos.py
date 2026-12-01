@@ -9,7 +9,10 @@ os nomes também são parecidos.
 
 import re
 import unicodedata
+from collections import Counter
 from difflib import SequenceMatcher
+
+from sqlalchemy import text
 
 from .itad import SHOP_EPIC, SHOP_STEAM, ids_loja_por_itad, mapear_ids_loja
 
@@ -132,3 +135,51 @@ def appids_steam_das_ofertas_epic(offer_ids):
         )
         for offer_id, itad_id in offer_para_itad.items()
     }
+
+
+def cards_epic_para_apps_steam(db, apps):
+    """Cards só-Epic que são o mesmo jogo de apps da Steam que ainda não têm jogo.
+
+    Caminho inverso do cadastro da Epic: AppID -> jogo no ITAD -> card com o mesmo
+    jogos.itad_id, com epic_id e sem steam_id (o cadastro da Epic e a unificação
+    gravam o itad_id). Só liga quando o par é único dos dois lados e o nome
+    confere (nomes_compativeis: Deluxe x padrão não liga) e não é genérico.
+
+    `apps`: {AppID: nome na Steam}. Retorna (ligacoes {AppID: jogo_id}, duvidas),
+    em que duvidas lista, em texto, os apps com card só-Epic no mesmo jogo do ITAD
+    que não foram ligados. Falha do ITAD sobe para quem chamou.
+    """
+    nomes = {str(appid): nome.strip() for appid, nome in apps.items()
+             if str(appid).isdigit() and nome and nome.strip()}
+    if not nomes:
+        return {}, []
+    mapa = mapear_ids_loja([f"app/{appid}" for appid in nomes], SHOP_STEAM)
+    itad_por_app = {appid: mapa[f"app/{appid}"] for appid in nomes if mapa.get(f"app/{appid}")}
+    if not itad_por_app:
+        return {}, []
+
+    cards_por_itad = {}
+    for card in db.execute(text("""
+        SELECT id, nome, itad_id FROM jogos
+        WHERE itad_id = ANY(:itads) AND steam_id IS NULL AND epic_id IS NOT NULL
+    """), {"itads": sorted(set(itad_por_app.values()))}).all():
+        cards_por_itad.setdefault(card.itad_id, []).append(card)
+
+    pares = [
+        (appid, card)
+        for appid, itad_id in itad_por_app.items()
+        for card in cards_por_itad.get(itad_id, [])
+        if not nome_generico(card.nome) and not nome_generico(nomes[appid])
+        and nomes_compativeis(card.nome, nomes[appid])
+    ]
+    por_app = Counter(appid for appid, _ in pares)
+    por_card = Counter(card.id for _, card in pares)
+    ligacoes = {appid: card.id for appid, card in pares if por_app[appid] == 1 and por_card[card.id] == 1}
+
+    duvidas = [
+        f"Steam {appid} '{nomes[appid]}' x Epic "
+        + " / ".join(f"{card.id} '{card.nome}'" for card in cards_por_itad[itad_id])
+        for appid, itad_id in itad_por_app.items()
+        if appid not in ligacoes and cards_por_itad.get(itad_id)
+    ]
+    return ligacoes, duvidas

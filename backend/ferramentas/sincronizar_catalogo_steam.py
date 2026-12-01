@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 from backend.banco_dados import SessionLocal
 from backend.modelos import Jogo, SteamCatalogo
+from backend.servicos.identidade_jogos import cards_epic_para_apps_steam
 
 
 URL = "https://api.steampowered.com/IStoreService/GetAppList/v1/"
@@ -60,9 +61,23 @@ def buscar_catalogo_steam(chave, last_appid=None):
 def processar_lote(db, apps):
     existentes = 0
     novos = 0
+    ligados = 0
     catalogos_novos = 0
     catalogos_atualizados = 0
     nomes_longos = 0
+
+    # Apps ainda sem jogo: antes de criar, procura um card só-Epic do mesmo
+    # jogo (via ITAD), como faz a etapa diária do catálogo.
+    ids_lote = [str(app["appid"]) for app in apps]
+    com_jogo = {steam_id for (steam_id,) in db.query(Jogo.steam_id).filter(Jogo.steam_id.in_(ids_lote))}
+    try:
+        ligacoes, _ = cards_epic_para_apps_steam(
+            db, {str(app["appid"]): app.get("name") for app in apps if str(app["appid"]) not in com_jogo}
+        )
+    except Exception as erro:
+        print(f"⚠ ITAD indisponível ({type(erro).__name__}: {erro}); "
+              "este lote não será ligado a cards só-Epic.")
+        ligacoes = {}
 
     for app in apps:
         steam_id = str(app["appid"])
@@ -84,8 +99,19 @@ def processar_lote(db, apps):
             .first()
         )
 
+        card = db.get(Jogo, ligacoes[steam_id]) if not jogo and steam_id in ligacoes else None
+
         if jogo:
             existentes += 1
+        elif card is not None and card.steam_id is None:
+            # Mesmo jogo de um card só-Epic: o card ganha a Steam, que passa a
+            # ser a fonte do nome.
+            ligados += 1
+            card.steam_id = steam_id
+            card.nome = nome_jogo
+            card.url_steam = f"https://store.steampowered.com/app/{steam_id}/"
+            jogo = card
+            db.flush()
         else:
             novos += 1
 
@@ -126,6 +152,7 @@ def processar_lote(db, apps):
         catalogos_novos,
         catalogos_atualizados,
         nomes_longos,
+        ligados,
     )
 
 
@@ -148,6 +175,7 @@ def main():
     total_catalogos_novos = 0
     total_catalogos_atualizados = 0
     total_nomes_longos = 0
+    total_ligados = 0
     paginas = 0
 
     last_appid = RETOMAR_LAST_APPID
@@ -187,6 +215,7 @@ def main():
                 catalogos_novos,
                 catalogos_atualizados,
                 nomes_longos,
+                ligados,
             ) = processar_lote(db, apps)
 
             db.commit()
@@ -197,9 +226,11 @@ def main():
             total_catalogos_novos += catalogos_novos
             total_catalogos_atualizados += catalogos_atualizados
             total_nomes_longos += nomes_longos
+            total_ligados += ligados
 
             print(f"Jogos já existentes  : {existentes}")
             print(f"Jogos novos          : {novos}")
+            print(f"Ligados a só-Epic    : {ligados}")
             print(f"Catálogos novos      : {catalogos_novos}")
             print(f"Catálogos atualizados: {catalogos_atualizados}")
 
@@ -230,6 +261,7 @@ def main():
         print(f"Total de apps processados       : {total_apps}")
         print(f"Jogos que já existiam           : {total_existentes}")
         print(f"Jogos novos                     : {total_novos}")
+        print(f"Ligados a cards só-Epic         : {total_ligados}")
         print(f"Catálogos novos                 : {total_catalogos_novos}")
         print(f"Catálogos atualizados           : {total_catalogos_atualizados}")
         print(f"Nomes > 255 caracteres          : {total_nomes_longos}")

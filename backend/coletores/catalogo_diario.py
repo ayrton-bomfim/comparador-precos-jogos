@@ -2,7 +2,10 @@
 Atualização diária do catálogo (etapa "catalogo", roda antes dos preços).
 
 1. Steam, jogos novos: IStoreService/GetAppList só com o que mudou desde a
-   última execução (if_modified_since). Apps novos viram jogos.
+   última execução (if_modified_since). Apps novos viram jogos, exceto quando
+   o ITAD aponta um card só-Epic do mesmo jogo com nome compatível: aí o card
+   ganha a Steam (identidade_jogos.cards_epic_para_apps_steam). Possíveis
+   duplicatas sem evidência suficiente só aparecem no relatório.
 2. Steam, disponibilidade no Brasil: IStoreBrowseService/GetItems em lote
    (50 por consulta) para jogos novos, nunca classificados e, em rodízio, os
    que estão fora de venda. Estados:
@@ -38,7 +41,7 @@ from sqlalchemy import text
 
 from ..banco_dados import SessionLocal
 from ..modelos import Jogo, SteamCatalogo
-from ..servicos.identidade_jogos import chave_nome
+from ..servicos.identidade_jogos import cards_epic_para_apps_steam, chave_nome
 from .steam_coletor import _eh_pacote_do_jogo, escolher_opcao_compra
 
 URL_APPLIST = "https://api.steampowered.com/IStoreService/GetAppList/v1/"
@@ -230,10 +233,30 @@ def descobrir_steam(db):
     ).all())
     novos_ids = [i for i in por_id if i not in existentes]
 
-    novos = []
+    # Antes de criar jogos novos, procura um card só-Epic do mesmo jogo (via ITAD).
+    # Sem isso, um jogo que chegou primeiro pela Epic virava duas linhas em jogos.
+    ligacoes, duvidas = {}, []
+    if novos_ids:
+        try:
+            ligacoes, duvidas = cards_epic_para_apps_steam(db, {i: por_id[i].get("name") for i in novos_ids})
+        except Exception as erro:
+            print(f"⚠️ ITAD indisponível ({type(erro).__name__}: {erro}); "
+                  "apps novos da Steam não serão ligados a cards só-Epic.")
+    cards = ({j.id: j for j in db.query(Jogo).filter(Jogo.id.in_(list(ligacoes.values()))).all()}
+             if ligacoes else {})
+
+    novos, ligados = [], []
     for steam_id in novos_ids:
         app = por_id[steam_id]
         nome = (app.get("name") or f"Steam App {steam_id}").strip()
+        card = cards.get(ligacoes.get(steam_id))
+        if card is not None and card.steam_id is None:
+            # Com a Steam, ela passa a ser a fonte do nome (como no cadastro da Epic).
+            card.steam_id = steam_id
+            card.nome = nome[:255]
+            card.url_steam = f"https://store.steampowered.com/app/{steam_id}/"
+            ligados.append((card, app, nome))
+            continue
         jogo = Jogo(steam_id=steam_id, nome=nome[:255], url_steam=f"https://store.steampowered.com/app/{steam_id}/")
         novos.append((jogo, app, nome))
     db.add_all([jogo for jogo, _, _ in novos])
@@ -242,7 +265,7 @@ def descobrir_steam(db):
         SteamCatalogo(jogo_id=jogo.id, steam_id=jogo.steam_id, nome=nome,
                       last_modified=app.get("last_modified"),
                       price_change_number=app.get("price_change_number"), ativo=True)
-        for jogo, app, nome in novos
+        for jogo, app, nome in novos + ligados
     ])
 
     # Apps já conhecidos: só atualiza o índice (nome da Steam e marcadores).
@@ -264,10 +287,19 @@ def descobrir_steam(db):
 
     gravar_marco(db, MARCO_STEAM, inicio_consulta - 6 * 3600)
     db.commit()
-    print(f"Steam: {len(apps):,} apps modificados; {len(novos):,} jogos novos cadastrados.")
+    print(f"Steam: {len(apps):,} apps modificados; {len(novos):,} jogos novos cadastrados; "
+          f"{len(ligados):,} ligados a cards só-Epic.")
     for jogo, _, _ in novos[:EXEMPLOS]:
         print(f"  + [{jogo.steam_id}] {jogo.nome}")
-    return {"apps_modificados": len(apps), "novos": len(novos)}, [jogo.id for jogo, _, _ in novos]
+    for jogo, _, _ in ligados[:EXEMPLOS]:
+        print(f"  = [{jogo.steam_id}] {jogo.nome} (card só-Epic {jogo.id})")
+    if duvidas:
+        print(f"  {len(duvidas)} possível(is) duplicata(s) sem ligação automática (revisar com unificar_jogos_lojas):")
+        for linha in duvidas[:EXEMPLOS]:
+            print(f"    {linha}")
+    resumo = {"apps_modificados": len(apps), "novos": len(novos), "ligados_epic": len(ligados),
+              "duvidas_epic": len(duvidas)}
+    return resumo, [jogo.id for jogo, _, _ in novos + ligados]
 
 
 # ------------------------------------------------- Steam: disponibilidade
