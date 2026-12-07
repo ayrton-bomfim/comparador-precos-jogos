@@ -7,6 +7,8 @@ Python do projeto (venv).
 """
 
 import ctypes
+import hashlib
+import hmac
 import json
 import os
 import shutil
@@ -14,15 +16,21 @@ import socket
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
 NOME_TAREFA = "DESCTRL - Coleta diaria"
 HORARIO_PADRAO = "14:05"
 SSH_HOST_PADRAO = "ec2-user@56.125.98.189"
 API_URL_PADRAO = "https://api.desctrl.com.br/health"
 PORTA_BANCO_REMOTA = 5432
+AWS_REGIAO_PADRAO = "sa-east-1"
+AWS_SECURITY_GROUP_PADRAO = "sg-060cadc59d73062d2"
+DESCRICAO_REGRA_SSH = "DESCTRL Manager - IP de casa (atualizado sozinho)"
 LOGS_MANTIDOS = 60
 TAMANHO_MAXIMO_LOG_MANAGER = 2 * 1024 * 1024
 
@@ -76,6 +84,10 @@ def ler_config():
         "ssh_chave": CHAVE_SSH_PADRAO,
         "api_url": API_URL_PADRAO,
         "horario": HORARIO_PADRAO,
+        "aws_regiao": AWS_REGIAO_PADRAO,
+        "aws_security_group": AWS_SECURITY_GROUP_PADRAO,
+        "aws_access_key_id": "",
+        "aws_secret_access_key": "",
     }
     try:
         config.update(json.loads(ARQUIVO_CONFIG.read_text(encoding="utf-8")))
@@ -137,13 +149,177 @@ def porta_aberta(host, porta, timeout=1.0):
         return False
 
 
+def ip_publico():
+    try:
+        with urlopen("https://api.ipify.org", timeout=8) as resposta:
+            return resposta.read().decode("ascii").strip()
+    except Exception:
+        return None
+
+
+def _dica_ssh_bloqueado():
+    """Timeout na porta 22 costuma ser o Security Group da EC2 com um IP antigo."""
+    ip = ip_publico()
+    alvo = f"{ip}/32" if ip else "o seu IP atual (My IP)"
+    return (
+        "\n\nProvável causa: o Security Group da EC2 só libera SSH (porta 22) para um IP "
+        "antigo, e o IP público desta internet mudou. No console da AWS: EC2 > Instâncias > "
+        "Segurança > Security Group > Editar regras de entrada > regra SSH (22) com origem "
+        f"{alvo}. Depois rode a coleta de novo. Para o Manager fazer isso sozinho, preencha "
+        "a chave da AWS em Configurações."
+    )
+
+
+# ------------------------------------------------- regra SSH na AWS (EC2)
+#
+# O IP de casa muda a cada reinício do roteador e o Security Group da EC2 só
+# libera a porta 22 para um IP. Com uma chave IAM restrita a esse grupo, o
+# Manager troca a origem da regra para o IP atual. A chamada à API da EC2 é
+# assinada à mão (AWS Signature V4) para não depender do boto3 no EXE.
+
+class SshBloqueado(RuntimeError):
+    """A porta 22 da EC2 não respondeu (timeout de conexão)."""
+
+
+def aws_configurada(config):
+    return bool(config.get("aws_access_key_id") and config.get("aws_secret_access_key"))
+
+
+def _assinar_v4(segredo, dia, regiao, servico, texto):
+    chave = ("AWS4" + segredo).encode()
+    for parte in (dia, regiao, servico, "aws4_request"):
+        chave = hmac.new(chave, parte.encode(), hashlib.sha256).digest()
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
+
+
+def _cabecalhos_ec2(config, corpo, agora=None):
+    """Cabeçalhos assinados (SigV4) de um POST na API de consulta da EC2."""
+    regiao = config.get("aws_regiao") or AWS_REGIAO_PADRAO
+    host = f"ec2.{regiao}.amazonaws.com"
+    agora = agora or datetime.now(timezone.utc)
+    amz_data = agora.strftime("%Y%m%dT%H%M%SZ")
+    dia = amz_data[:8]
+    tipo = "application/x-www-form-urlencoded; charset=utf-8"
+    assinados = "content-type;host;x-amz-date"
+    canonica = "\n".join([
+        "POST", "/", "",
+        f"content-type:{tipo}\nhost:{host}\nx-amz-date:{amz_data}\n",
+        assinados,
+        hashlib.sha256(corpo).hexdigest(),
+    ])
+    escopo = f"{dia}/{regiao}/ec2/aws4_request"
+    texto = "\n".join(["AWS4-HMAC-SHA256", amz_data, escopo, hashlib.sha256(canonica.encode()).hexdigest()])
+    assinatura = _assinar_v4(config["aws_secret_access_key"].strip(), dia, regiao, "ec2", texto)
+    return host, {
+        "Content-Type": tipo,
+        "X-Amz-Date": amz_data,
+        "Authorization": (
+            f"AWS4-HMAC-SHA256 Credential={config['aws_access_key_id'].strip()}/{escopo}, "
+            f"SignedHeaders={assinados}, Signature={assinatura}"
+        ),
+    }
+
+
+def _xml_sem_namespace(conteudo):
+    raiz = ElementTree.fromstring(conteudo)
+    for elemento in raiz.iter():
+        elemento.tag = elemento.tag.rsplit("}", 1)[-1]
+    return raiz
+
+
+def _ec2(config, acao, parametros):
+    corpo = urlencode({"Action": acao, "Version": "2016-11-15", **parametros}).encode()
+    host, cabecalhos = _cabecalhos_ec2(config, corpo)
+    pedido = Request(f"https://{host}/", data=corpo, headers=cabecalhos, method="POST")
+    try:
+        with urlopen(pedido, timeout=20) as resposta:
+            return _xml_sem_namespace(resposta.read())
+    except HTTPError as erro:
+        conteudo = erro.read()
+        try:
+            raiz = _xml_sem_namespace(conteudo)
+            codigo, mensagem = raiz.findtext(".//Code"), raiz.findtext(".//Message")
+        except ElementTree.ParseError:
+            codigo, mensagem = f"HTTP {erro.code}", conteudo.decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"AWS recusou {acao}: {codigo}: {mensagem}") from None
+
+
+def liberar_ip_ssh(config):
+    """Deixa a regra SSH (22) do Security Group apontando para o IP atual.
+
+    Devolve (ip, mudou). Se já existe uma regra 22 para o IP, não mexe em nada.
+    """
+    if not aws_configurada(config):
+        raise RuntimeError("A chave da AWS não está preenchida em Configurações.")
+    ip = ip_publico()
+    if not ip:
+        raise RuntimeError("Não consegui descobrir o IP público desta internet (api.ipify.org).")
+    cidr = f"{ip}/32"
+    grupo = config.get("aws_security_group") or AWS_SECURITY_GROUP_PADRAO
+    raiz = _ec2(config, "DescribeSecurityGroupRules", {"Filter.1.Name": "group-id", "Filter.1.Value.1": grupo})
+    regras = [
+        item for item in raiz.findall("./securityGroupRuleSet/item")
+        if item.findtext("isEgress") == "false"
+        and item.findtext("ipProtocol") == "tcp"
+        and item.findtext("fromPort") == "22"
+        and item.findtext("toPort") == "22"
+        and item.findtext("cidrIpv4")
+    ]
+    if any(item.findtext("cidrIpv4") == cidr for item in regras):
+        return ip, False
+    if regras:
+        _ec2(config, "ModifySecurityGroupRules", {
+            "GroupId": grupo,
+            "SecurityGroupRule.1.SecurityGroupRuleId": regras[0].findtext("securityGroupRuleId"),
+            "SecurityGroupRule.1.SecurityGroupRule.IpProtocol": "tcp",
+            "SecurityGroupRule.1.SecurityGroupRule.FromPort": "22",
+            "SecurityGroupRule.1.SecurityGroupRule.ToPort": "22",
+            "SecurityGroupRule.1.SecurityGroupRule.CidrIpv4": cidr,
+            "SecurityGroupRule.1.SecurityGroupRule.Description": DESCRICAO_REGRA_SSH,
+        })
+    else:
+        _ec2(config, "AuthorizeSecurityGroupIngress", {
+            "GroupId": grupo,
+            "IpPermissions.1.IpProtocol": "tcp",
+            "IpPermissions.1.FromPort": "22",
+            "IpPermissions.1.ToPort": "22",
+            "IpPermissions.1.IpRanges.1.CidrIp": cidr,
+            "IpPermissions.1.IpRanges.1.Description": DESCRICAO_REGRA_SSH,
+        })
+    registrar_manager(f"[INFO] Regra SSH do {grupo} atualizada para {cidr}.")
+    return ip, True
+
+
 def abrir_tunel(config, porta_local):
-    """Abre `ssh -N -L porta_local:127.0.0.1:5432` e espera a porta responder."""
+    """Abre o túnel até o banco; se a porta 22 estiver bloqueada, libera o IP na AWS e tenta de novo."""
     if not shutil.which("ssh"):
         raise RuntimeError("O executável ssh não foi encontrado no PATH do Windows.")
     chave = config["ssh_chave"]
     if not os.path.isfile(chave):
         raise RuntimeError(f"Chave SSH não encontrada: {chave}")
+    try:
+        return _abrir_tunel_uma_vez(config, porta_local)
+    except SshBloqueado as erro:
+        if not aws_configurada(config):
+            raise RuntimeError(f"{erro}{_dica_ssh_bloqueado()}") from None
+        print("A porta 22 da EC2 não respondeu. Liberando o IP atual no Security Group ...", flush=True)
+        try:
+            ip, mudou = liberar_ip_ssh(config)
+        except Exception as falha:
+            raise RuntimeError(f"{erro}\n\nTentei liberar o IP atual na AWS e não deu: {falha}") from None
+        if not mudou:
+            raise RuntimeError(
+                f"{erro}\n\nA regra SSH já libera o IP {ip}; o bloqueio é outro "
+                "(instância parada, firewall local ou rede)."
+            ) from None
+        print(f"Regra SSH atualizada para {ip}/32. Tentando o túnel de novo ...", flush=True)
+        time.sleep(5)
+        return _abrir_tunel_uma_vez(config, porta_local)
+
+
+def _abrir_tunel_uma_vez(config, porta_local):
+    """Abre `ssh -N -L porta_local:127.0.0.1:5432` e espera a porta responder."""
+    chave = config["ssh_chave"]
     processo = subprocess.Popen(
         [
             "ssh", "-N", "-i", chave,
@@ -164,7 +340,10 @@ def abrir_tunel(config, porta_local):
     while time.monotonic() < limite:
         if processo.poll() is not None:
             erro = (processo.stderr.read() or b"").decode("utf-8", "replace").strip()
-            raise RuntimeError(f"O túnel SSH não abriu: {erro or f'código {processo.returncode}'}")
+            mensagem = f"O túnel SSH não abriu: {erro or f'código {processo.returncode}'}"
+            if "timed out" in erro.lower():
+                raise SshBloqueado(mensagem)
+            raise RuntimeError(mensagem)
         if porta_aberta("127.0.0.1", porta_local):
             return processo
         time.sleep(0.5)

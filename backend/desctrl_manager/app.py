@@ -888,6 +888,28 @@ df -BG / | awk 'NR==2 {print "DISCO=" $2 " " $4 " " $5}'
             self.vars_config[chave] = var
         ttk.Button(painel, text="Salvar", style="Accent.TButton", command=self._salvar_config).pack(anchor="w", pady=(14, 0))
 
+        aws = self._painel(self.principal, "Liberar o SSH sozinho (AWS)")
+        aws.pack(fill="x", pady=(16, 0))
+        tk.Label(aws, text="O IP de casa muda quando o roteador reinicia. Com esta chave (usuário IAM que só "
+                           "mexe no Security Group da EC2), o Manager troca a regra da porta 22 para o IP atual "
+                           "quando o túnel não conecta.",
+                 bg=CORES["panel"], fg=CORES["muted"], anchor="w", justify="left", wraplength=880).pack(fill="x")
+        for chave, rotulo, oculto in (("aws_access_key_id", "Access key ID", False),
+                                      ("aws_secret_access_key", "Secret access key", True),
+                                      ("aws_regiao", "Região", False),
+                                      ("aws_security_group", "Security Group", False)):
+            linha = tk.Frame(aws, bg=CORES["panel"])
+            linha.pack(fill="x", pady=(10, 0))
+            tk.Label(linha, text=rotulo, bg=CORES["panel"], fg=CORES["muted"], width=24, anchor="w").pack(side="left")
+            var = tk.StringVar(value=self.config_manager.get(chave, ""))
+            ttk.Entry(linha, textvariable=var, show="•" if oculto else "").pack(side="left", fill="x", expand=True)
+            self.vars_config[chave] = var
+        botoes = tk.Frame(aws, bg=CORES["panel"])
+        botoes.pack(anchor="w", pady=(14, 0))
+        ttk.Button(botoes, text="Salvar", style="Accent.TButton", command=self._salvar_config).pack(side="left")
+        self.widgets["btn_liberar_ip"] = ttk.Button(botoes, text="Liberar meu IP agora", command=self._liberar_ip)
+        self.widgets["btn_liberar_ip"].pack(side="left", padx=(10, 0))
+
         sobre = self._painel(self.principal, "Ambiente local")
         sobre.pack(fill="x", pady=(16, 0))
         try:
@@ -915,6 +937,31 @@ df -BG / | awk 'NR==2 {print "DISCO=" $2 " " $4 " " $5}'
         infra.salvar_config(self.config_manager)
         infra.registrar_manager("[INFO] Configurações salvas.")
         messagebox.showinfo("Salvo", "Configurações salvas.")
+
+    def _liberar_ip(self):
+        config = dict(self.config_manager)
+        for chave, var in self.vars_config.items():
+            config[chave] = var.get().strip()
+        botao = self.widgets["btn_liberar_ip"]
+        botao.configure(state="disabled", text="Liberando...")
+
+        def trabalho():
+            try:
+                ip, mudou = infra.liberar_ip_ssh(config)
+                resultado = ("info", f"A regra SSH agora libera {ip}/32." if mudou
+                             else f"A regra SSH já liberava {ip}/32. Nada mudou.")
+            except Exception as erro:
+                infra.registrar_manager(f"[ERRO] Liberar IP na AWS: {erro}")
+                resultado = ("erro", str(erro))
+
+            def fim():
+                if botao.winfo_exists():
+                    botao.configure(state="normal", text="Liberar meu IP agora")
+                tipo, texto = resultado
+                (messagebox.showinfo if tipo == "info" else messagebox.showerror)("Regra SSH", texto)
+            self.after(0, fim)
+
+        threading.Thread(target=trabalho, daemon=True).start()
 
     # --------------------------------------------------------------- saída
 
