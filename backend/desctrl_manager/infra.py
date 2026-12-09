@@ -15,8 +15,9 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
@@ -59,6 +60,8 @@ RAIZ = _encontrar_raiz()
 PASTA_LOGS = RAIZ / "logs"
 PASTA_LOGS_COLETA = PASTA_LOGS / "coleta"
 ARQUIVO_TRAVA = PASTA_LOGS_COLETA / "em_execucao.json"
+ARQUIVO_PROGRESSO = PASTA_LOGS_COLETA / "progresso.json"
+PROGRESSO_VALIDO_HORAS = 24
 ARQUIVO_HISTORICO = PASTA_LOGS / "execucoes_coleta.jsonl"
 PASTA_MANAGER = RAIZ / "backend" / "desctrl_manager"
 ARQUIVO_LOG_MANAGER = PASTA_MANAGER / "logs" / "manager.log"
@@ -351,6 +354,216 @@ def _abrir_tunel_uma_vez(config, porta_local):
     raise RuntimeError("O túnel SSH não respondeu em 25 segundos.")
 
 
+# -------------------------------------------------------- vigia da conexão
+#
+# A coleta leva uns 40 minutos e depende da internet de casa. Durante a
+# execução, o vigia confere a cada 10 s se a internet e o túnel até o banco
+# estão de pé. Numa queda, avisa no log, espera a conexão voltar e reabre o
+# túnel se preciso (com o roteador reiniciado o IP muda, e abrir_tunel libera
+# o IP novo na AWS). O agendador pergunta ao vigia se houve queda durante uma
+# etapa para refazê-la.
+
+INTERVALO_VIGIA = 10
+FALHAS_PARA_QUEDA = 2
+ESPERA_MAXIMA_CONEXAO = 2 * 60 * 60
+# 1.1.1.1 e 8.8.8.8 não respondem na porta 443 nesta rede; nomes, sim.
+HOSTS_TESTE_INTERNET = ("api.steampowered.com", "www.google.com")
+
+
+def _host_ssh(config):
+    return config["ssh_host"].rsplit("@", 1)[-1].split(":")[0]
+
+
+def _encerrar_processo(processo):
+    if processo is None or processo.poll() is not None:
+        return
+    processo.terminate()
+    try:
+        processo.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        processo.kill()
+
+
+def _formatar_tempo(segundos):
+    minutos = int(segundos // 60)
+    return f"{minutos} min" if minutos else f"{int(segundos)} s"
+
+
+def _banco_responde(timeout=8):
+    """SELECT 1 no banco do .env. Só roda no executor (Python do projeto)."""
+    url = _valor_env("DATABASE_URL")
+    if not url:
+        return False
+    try:
+        import psycopg2
+    except ImportError:  # sem como testar daqui: confia no túnel
+        return True
+    try:
+        conexao = psycopg2.connect(url.replace("postgresql+psycopg2://", "postgresql://", 1),
+                                   connect_timeout=timeout)
+    except Exception:
+        return False
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return True
+    except Exception:
+        return False
+    finally:
+        conexao.close()
+
+
+class VigiaConexao:
+    """Acompanha a internet e o túnel durante a coleta (ver o comentário acima)."""
+
+    def __init__(self, porta_local=None, tunel=None, config=None):
+        self.porta_local = porta_local  # None: o banco não passa por túnel (ambiente dev)
+        self.tunel = tunel              # processo ssh em uso
+        self.config = config or ler_config()
+        self.hosts_teste = ((_host_ssh(self.config),) if porta_local else ()) + HOSTS_TESTE_INTERNET
+        self.quedas = 0
+        self._inicio_queda = None
+        self._online = threading.Event()
+        self._online.set()
+        self._acordar = threading.Event()
+        self._parar = threading.Event()
+        self._trava = threading.Lock()
+        self._thread = threading.Thread(target=self._vigiar, name="vigia-conexao", daemon=True)
+
+    def iniciar(self):
+        self._thread.start()
+        return self
+
+    def parar(self):
+        """Para de vigiar e fecha o túnel em uso. Diz se havia um túnel aberto."""
+        self._parar.set()
+        self._acordar.set()
+        if self._thread.is_alive():
+            self._thread.join(timeout=90)  # pode estar no meio de abrir_tunel
+        with self._trava:
+            tunel, self.tunel = self.tunel, None
+        _encerrar_processo(tunel)
+        return tunel is not None
+
+    @property
+    def fora_do_ar(self):
+        return not self._online.is_set()
+
+    def aguardar_conexao(self, limite=ESPERA_MAXIMA_CONEXAO):
+        """Bloqueia até a conexão estar de pé (True) ou o limite acabar (False)."""
+        if self._online.is_set():
+            ok, motivo, _ = self._verificar(testar_banco=True)
+            if ok:
+                return True
+            self._marcar_queda(motivo)
+        self._acordar.set()
+        return self._online.wait(limite)
+
+    # ------------------------------------------------------------ internos
+
+    def _vigiar(self):
+        falhas = 0
+        while not self._parar.is_set():
+            if not self._online.is_set():
+                self._recuperar()
+                falhas = 0
+                continue
+            self._acordar.wait(INTERVALO_VIGIA)
+            self._acordar.clear()
+            if self._parar.is_set() or not self._online.is_set():
+                continue
+            ok, motivo, grave = self._verificar()
+            if ok:
+                falhas = 0
+                continue
+            falhas += 1
+            if grave or falhas >= FALHAS_PARA_QUEDA:
+                self._marcar_queda(motivo)
+
+    def _verificar(self, testar_banco=False):
+        """(ok, motivo, grave). Grave: não precisa de segunda confirmação."""
+        with self._trava:
+            tunel = self.tunel
+        if self.porta_local:
+            if tunel is not None and tunel.poll() is not None:
+                return False, "o túnel SSH até o banco fechou", True
+            if not porta_aberta("127.0.0.1", self.porta_local, 3):
+                return False, "o túnel SSH até o banco não está aberto", True
+        if not self._internet_ok():
+            return False, "sem internet", False
+        if testar_banco and self.porta_local and not _banco_responde():
+            return False, "o banco não respondeu pelo túnel", True
+        return True, "", False
+
+    def _internet_ok(self):
+        return any(porta_aberta(host, 443, 5) for host in self.hosts_teste)
+
+    def _marcar_queda(self, motivo):
+        with self._trava:
+            if not self._online.is_set():
+                return
+            self._online.clear()
+            self.quedas += 1
+            self._inicio_queda = time.monotonic()
+        print(
+            f"\n[CONEXÃO] Conexão perdida às {datetime.now():%H:%M:%S} ({motivo}). "
+            "A coleta espera a conexão voltar e continua sozinha.",
+            flush=True,
+        )
+
+    def _recuperar(self):
+        """Espera a internet voltar e deixa o túnel funcionando de novo."""
+        aviso_anterior = None
+        while not self._parar.is_set():
+            if not self._internet_ok():
+                self._parar.wait(INTERVALO_VIGIA)
+                continue
+            if self.porta_local and not self._tunel_funciona():
+                try:
+                    self._reabrir_tunel()
+                except Exception as erro:
+                    aviso = (str(erro).strip().splitlines() or [type(erro).__name__])[0]
+                    if aviso != aviso_anterior:
+                        print(f"[CONEXÃO] A internet voltou, mas o túnel ainda não abriu ({aviso}). "
+                              "Nova tentativa a cada 30 s.", flush=True)
+                        aviso_anterior = aviso
+                    self._parar.wait(30)
+                    continue
+                if self._parar.is_set():
+                    return
+                if not _banco_responde():
+                    self._parar.wait(INTERVALO_VIGIA)
+                    continue
+            break
+        if self._parar.is_set():
+            return
+        fora = time.monotonic() - (self._inicio_queda or time.monotonic())
+        print(f"[CONEXÃO] Conexão de volta às {datetime.now():%H:%M:%S} "
+              f"(ficou fora por {_formatar_tempo(fora)}).", flush=True)
+        self._online.set()
+
+    def _tunel_funciona(self):
+        with self._trava:
+            tunel = self.tunel
+        if tunel is not None and tunel.poll() is not None:
+            return False
+        return porta_aberta("127.0.0.1", self.porta_local, 3) and _banco_responde()
+
+    def _reabrir_tunel(self):
+        with self._trava:
+            antigo, self.tunel = self.tunel, None
+        _encerrar_processo(antigo)  # pode ter ficado preso à conexão que caiu
+        novo = abrir_tunel(self.config, self.porta_local)
+        with self._trava:
+            parado = self._parar.is_set()
+            if not parado:
+                self.tunel = novo
+        if parado:
+            _encerrar_processo(novo)
+            return
+        print("[CONEXÃO] Túnel SSH reaberto.", flush=True)
+
+
 # ---------------------------------------------------------------- processos
 
 def processo_ativo(pid):
@@ -385,13 +598,18 @@ def execucao_atual():
     return dados if processo_ativo(dados.get("pid")) else None
 
 
-def iniciar_coleta(etapas=None, origem="manual"):
-    """Dispara o executor em segundo plano, independente do Manager."""
+def iniciar_coleta(etapas=None, origem="manual", continuar=False):
+    """Dispara o executor em segundo plano, independente do Manager.
+
+    Com continuar=True, roda só as etapas que faltaram na coleta interrompida.
+    """
     if execucao_atual():
         raise RuntimeError("Já existe uma coleta em andamento.")
     comando = [python_do_projeto(sem_janela=True), "-m", "backend.desctrl_manager.executor",
                "--origem", origem]
-    if etapas:
+    if continuar:
+        comando.append("--continuar")
+    elif etapas:
         comando += ["--etapas", ",".join(etapas)]
     return subprocess.Popen(
         comando, cwd=str(RAIZ), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -423,6 +641,61 @@ def testar_banco():
     saida = (processo.stdout or "").strip().splitlines()
     mensagem = saida[-1] if saida else (processo.stderr or "").strip()[-500:]
     return processo.returncode == 0, mensagem
+
+
+# --------------------------------------------------------------- progresso
+#
+# Quais etapas da coleta já terminaram. Se a coleta parar no meio (internet
+# fora por mais de 2 h, PC desligado, botão Parar), o Manager oferece
+# continuar só com as etapas que faltaram. As etapas podem ser refeitas sem
+# duplicar dados: as lojas só gravam o que mudou desde o último registro.
+
+def _arquivo_progresso(ambiente="producao"):
+    if ambiente == "dev":
+        return ARQUIVO_PROGRESSO.with_name("progresso_dev.json")
+    return ARQUIVO_PROGRESSO
+
+
+def ler_progresso(ambiente="producao"):
+    try:
+        return json.loads(_arquivo_progresso(ambiente).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def salvar_progresso(progresso, ambiente="producao"):
+    arquivo = _arquivo_progresso(ambiente)
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    temporario = arquivo.with_suffix(".tmp")
+    temporario.write_text(json.dumps(progresso, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    os.replace(temporario, arquivo)
+
+
+def apagar_progresso(ambiente="producao"):
+    try:
+        _arquivo_progresso(ambiente).unlink()
+    except OSError:
+        pass
+
+
+def etapas_pendentes(progresso):
+    concluidas = set(progresso.get("concluidas") or [])
+    return [chave for chave in (progresso.get("etapas") or []) if chave not in concluidas]
+
+
+def progresso_pendente(ambiente="producao"):
+    """Coleta interrompida nas últimas 24 h que dá para continuar, ou None."""
+    progresso = ler_progresso(ambiente)
+    if not progresso or execucao_atual():
+        return None
+    pendentes = etapas_pendentes(progresso)
+    try:
+        inicio = datetime.fromisoformat(progresso["inicio"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not pendentes or datetime.now() - inicio > timedelta(hours=PROGRESSO_VALIDO_HORAS):
+        return None
+    return {**progresso, "pendentes": pendentes}
 
 
 # --------------------------------------------------------------- histórico

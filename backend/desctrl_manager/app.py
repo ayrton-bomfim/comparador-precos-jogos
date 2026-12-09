@@ -37,6 +37,7 @@ STATUS = {
     "concluida": ("Concluída", "green"),
     "concluida_com_avisos": ("Concluída com avisos", "amber"),
     "parcial": ("Parcial", "amber"),
+    "interrompida": ("Interrompida (sem conexão)", "amber"),
     "falha": ("Falha", "red"),
 }
 
@@ -50,6 +51,7 @@ RESULTADO_TAREFA = {
 
 RE_ETAPA = re.compile(r"^\[(\d+)/(\d+)\]\s+(.+)$")
 RE_PROGRESSO = re.compile(r"(GetItems|EGDATA):\s+(\d+)/(\d+)")
+RE_HORA = re.compile(r"\b(\d{2}:\d{2}):\d{2}\b")
 
 PAGINAS = (
     ("Painel", "▦"),
@@ -316,6 +318,9 @@ class Manager(tk.Tk):
         ttk.Button(linha, text="■  Parar", style="Perigo.TButton", command=self.parar).pack(side="right")
         ttk.Button(linha, text="▶  Rodar coleta completa", style="Accent.TButton",
                    command=lambda: self.rodar(None)).pack(side="right", padx=(0, 8))
+        # Só aparece quando há coleta interrompida para continuar (ver _mostrar_progresso).
+        self.widgets["btn_continuar"] = ttk.Button(linha, text="↻  Continuar de onde parou",
+                                                   style="Accent.TButton", command=self.continuar)
         self.widgets["barra"] = ttk.Progressbar(painel, style="Coleta.Horizontal.TProgressbar",
                                                 mode="determinate", maximum=1000)
         self.widgets["barra"].pack(fill="x", pady=(12, 0))
@@ -428,13 +433,39 @@ class Manager(tk.Tk):
         infra.registrar_manager(f"[INFO] Coleta manual iniciada ({descricao}).")
         self.after(1500, lambda: self._atualizar_estado_execucao(forcar=True))
 
+    def continuar(self):
+        if infra.execucao_atual():
+            messagebox.showwarning("Coleta em andamento", "Já existe uma coleta rodando. Aguarde ou pare a atual.")
+            return
+        pendente = infra.progresso_pendente()
+        if not pendente:
+            messagebox.showinfo("Nada para continuar", "Não há coleta interrompida nas últimas 24 horas.")
+            return
+        nomes = dict(infra.ETAPAS)
+        lista = "\n".join(f"•  {nomes[e]}" for e in pendente["pendentes"])
+        quando = datetime.fromisoformat(pendente["inicio"])
+        if not messagebox.askyesno("Continuar coleta", f"Continuar a coleta de {quando:%d/%m às %H:%M}?\n\n"
+                                   f"Vão rodar só as etapas que faltaram:\n{lista}\n\n"
+                                   "Os preços serão gravados no banco de produção (AWS)."):
+            return
+        try:
+            infra.iniciar_coleta(origem="manual", continuar=True)
+        except Exception as erro:
+            messagebox.showerror("Não foi possível continuar", str(erro))
+            infra.registrar_manager(f"[ERRO] Continuação da coleta: {erro}")
+            return
+        infra.registrar_manager(f"[INFO] Continuação da coleta de {pendente['inicio']} iniciada "
+                                f"({', '.join(pendente['pendentes'])}).")
+        self.after(1500, lambda: self._atualizar_estado_execucao(forcar=True))
+
     def parar(self):
         atual = infra.execucao_atual()
         if not atual:
             messagebox.showinfo("Nada para parar", "Não há coleta em andamento.")
             return
         if not messagebox.askyesno("Parar coleta", "Parar a coleta agora?\n\nO que já foi gravado fica no banco; "
-                                   "a etapa atual fica incompleta."):
+                                   "a etapa atual fica incompleta. Depois dá para usar \"Continuar de onde "
+                                   "parou\" no Painel."):
             return
         infra.parar_coleta()
         infra.registrar_manager(f"[INFO] Coleta interrompida pelo usuário (PID {atual['pid']}).")
@@ -473,7 +504,7 @@ class Manager(tk.Tk):
         self.log_aberto = arquivo
         self.log_posicao = 0
         self.log_linhas = []
-        self.progresso = {"etapa": 0, "total": 0, "titulo": "", "fracao": 0.0}
+        self.progresso = {"etapa": 0, "total": 0, "titulo": "", "fracao": 0.0, "sem_conexao": None}
         self._escrever_log(self.widgets.get("log"), [], limpar=True)
         self._ler_novas_linhas()
 
@@ -513,6 +544,13 @@ class Manager(tk.Tk):
         self._escrever_log(self.widgets.get("log"), linhas)
 
     def _interpretar(self, linha):
+        if linha.startswith(("[CONEXÃO] Conexão perdida", "[CONEXÃO] Sem conexão")):
+            hora = RE_HORA.search(linha)
+            self.progresso["sem_conexao"] = hora.group(1) if hora else datetime.now().strftime("%H:%M")
+            return
+        if linha.startswith("[CONEXÃO] Conexão de volta") or linha.startswith("Túnel aberto."):
+            self.progresso["sem_conexao"] = None
+            return
         etapa = RE_ETAPA.match(linha.strip())
         if etapa:
             self.progresso.update(etapa=int(etapa.group(1)), total=int(etapa.group(2)),
@@ -538,18 +576,42 @@ class Manager(tk.Tk):
                 info += " · banco DEV (teste)"
             total = p["total"] or 1
             valor = ((max(p["etapa"], 1) - 1) + p["fracao"]) / total * 1000 if p["total"] else 0
-            self.lbl_estado.configure(text=f"●  Coleta rodando · {decorrido}", fg=CORES["green"])
+            if p.get("sem_conexao"):
+                texto = (f"Sem conexão desde {p['sem_conexao']}: esperando a internet voltar "
+                         "para continuar sozinha" + (f" (etapa {p['etapa']} de {p['total']})" if p["total"] else ""))
+                self.lbl_estado.configure(text=f"●  Aguardando a internet · {decorrido}", fg=CORES["amber"])
+            else:
+                self.lbl_estado.configure(text=f"●  Coleta rodando · {decorrido}", fg=CORES["green"])
+            self._mostrar_botao_continuar(False)
         else:
             texto = "Nenhuma coleta em andamento."
             info = ""
             valor = 0
             self.lbl_estado.configure(text="○  Nenhuma coleta rodando", fg=CORES["muted"])
+            pendente = infra.progresso_pendente()
+            if pendente:
+                nomes = dict(infra.ETAPAS)
+                quando = datetime.fromisoformat(pendente["inicio"])
+                texto = f"A coleta de {quando:%d/%m às %H:%M} parou antes de terminar."
+                info = ("Faltam: " + ", ".join(nomes[e] for e in pendente["pendentes"])
+                        + ". \"Continuar de onde parou\" roda só essas etapas.")
+            self._mostrar_botao_continuar(bool(pendente))
         if rotulo_etapa and rotulo_etapa.winfo_exists():
             rotulo_etapa.configure(text=texto)
         if barra and barra.winfo_exists():
             barra.configure(value=valor)
         if detalhe and detalhe.winfo_exists():
             detalhe.configure(text=info)
+
+    def _mostrar_botao_continuar(self, mostrar):
+        botao = self.widgets.get("btn_continuar")
+        if not botao or not botao.winfo_exists():
+            return
+        visivel = bool(botao.winfo_manager())
+        if mostrar and not visivel:
+            botao.pack(side="right", padx=(0, 8))
+        elif not mostrar and visivel:
+            botao.pack_forget()
 
     # ------------------------------------------------------------ histórico
 
@@ -594,6 +656,8 @@ class Manager(tk.Tk):
             solicitadas = registro.get("etapas_solicitadas")
             etapas = "Todas" if not solicitadas or len(solicitadas) == len(infra.ETAPAS) else \
                 ", ".join(nomes.get(e, e) for e in solicitadas)
+            if registro.get("retomada_de"):
+                etapas = f"Continuação: {etapas}"
             status = registro.get("status")
             iid = arvore.insert("", "end", values=(
                 formatar_data(registro.get("inicio")),

@@ -15,6 +15,12 @@ Cada loja informa a cobertura (fração do catálogo com preço obtido). Abaixo
 de 90%, a etapa é marcada como falha, para que quebras de fonte não passem
 despercebidas como "parcial".
 
+Quedas de conexão: se a internet ou o banco cair durante uma etapa, a coleta
+espera a conexão voltar (até 2 h) e refaz só aquela etapa. Refazer não
+duplica dados, porque as lojas só gravam o que mudou desde o último registro.
+Se a conexão não voltar a tempo, a execução termina como "interrompida" e o
+DESCTRL Manager oferece continuar com as etapas que faltaram.
+
 Modos de execução:
 - sem argumentos: mantém um agendador residente e executa no horário configurado.
 - --agora: executa uma coleta imediatamente e encerra.
@@ -77,6 +83,60 @@ NOME_RESULTADO = {
 }
 
 
+TENTATIVAS_POR_ETAPA = 3
+ESPERA_MAXIMA_CONEXAO = 2 * 60 * 60
+INTERVALO_TESTE_BANCO = 30
+
+# Exceções de rede e de conexão com o banco (requests, urllib3, psycopg2,
+# SQLAlchemy), comparadas pelo nome para não importar cada biblioteca aqui.
+NOMES_ERROS_CONEXAO = {
+    "OperationalError", "InterfaceError", "DisconnectionError",
+    "ConnectionError", "ConnectTimeout", "ReadTimeout", "Timeout",
+    "ChunkedEncodingError", "ProtocolError", "NewConnectionError",
+    "MaxRetryError", "gaierror",
+}
+
+
+class ColetaInterrompida(RuntimeError):
+    """A conexão não voltou a tempo: as etapas que faltam ficam para depois."""
+
+
+def erro_de_conexao(erro):
+    """Diz se o erro, ou algum erro que o causou, é de rede ou do banco."""
+    vistos = set()
+    while erro is not None and id(erro) not in vistos:
+        vistos.add(id(erro))
+        if isinstance(erro, (ConnectionError, TimeoutError)):
+            return True
+        if any(classe.__name__ in NOMES_ERROS_CONEXAO for classe in type(erro).__mro__):
+            return True
+        erro = erro.__cause__ or erro.__context__
+    return False
+
+
+def _banco_responde():
+    try:
+        from sqlalchemy import text
+        from backend.banco_dados import engine
+
+        engine.dispose()
+        with engine.connect() as conexao:
+            conexao.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False
+
+
+def _descartar_conexoes():
+    """Fecha as conexões guardadas no pool: as abertas antes da queda morreram."""
+    try:
+        from backend.banco_dados import engine
+
+        engine.dispose()
+    except Exception:
+        pass
+
+
 def normalizar_etapas(etapas):
     """Valida a lista de etapas e devolve na ordem padrão (todas se vazia)."""
     if not etapas:
@@ -122,9 +182,15 @@ def obter_horario_coleta():
 class AgendadorColeta:
     """Coordena a coleta diária de histórico das duas plataformas."""
 
-    def __init__(self, horario=None):
+    def __init__(self, horario=None, vigia=None, ao_concluir_etapa=None):
         self.horario = horario or obter_horario_coleta()
         self._coleta_em_execucao = False
+        # vigia: objeto com `quedas` (contador de quedas) e `aguardar_conexao(limite)`.
+        # O DESCTRL Manager passa o dele, que também reabre o túnel até o banco.
+        self.vigia = vigia
+        # Chamado com (chave, resultado) ao fim de cada etapa, para guardar o progresso.
+        self.ao_concluir_etapa = ao_concluir_etapa
+        self._resultados = {}
 
     def iniciar(self):
         """Mantém o processo ativo e executa a coleta diariamente."""
@@ -149,11 +215,14 @@ class AgendadorColeta:
         except KeyboardInterrupt:
             print("\nAgendador encerrado pelo usuário.")
 
-    def executar_agora(self, etapas=None, origem="manual", arquivo_log=None):
-        """Executa a coleta (ou só as etapas pedidas) e retorna o status geral."""
-        return self._executar_coleta(etapas, origem, arquivo_log)
+    def executar_agora(self, etapas=None, origem="manual", arquivo_log=None, retomada_de=None):
+        """Executa a coleta (ou só as etapas pedidas) e retorna o status geral.
 
-    def _executar_coleta(self, etapas=None, origem="agendador", arquivo_log=None):
+        retomada_de: início da coleta interrompida que esta execução continua.
+        """
+        return self._executar_coleta(etapas, origem, arquivo_log, retomada_de)
+
+    def _executar_coleta(self, etapas=None, origem="agendador", arquivo_log=None, retomada_de=None):
         """Executa a rotina assíncrona uma única vez."""
         etapas = normalizar_etapas(etapas)
         if self._coleta_em_execucao:
@@ -167,11 +236,14 @@ class AgendadorColeta:
         print("INÍCIO DA COLETA")
         print(f"Data/hora: {inicio.strftime('%d/%m/%Y %H:%M:%S')}")
         print(f"Etapas: {', '.join(etapas)} | origem: {origem}")
+        if retomada_de:
+            print(f"Continuação da coleta iniciada em {retomada_de}")
         print("=" * 60)
 
         resultado = None
         erro_execucao = None
         status_geral = "falha"
+        self._resultados = {}
 
         try:
             resultado = asyncio.run(self._executar_etapas(etapas))
@@ -207,12 +279,14 @@ class AgendadorColeta:
             print(f"Status geral da execução: {status_geral}")
         except Exception as erro:
             erro_execucao = f"{type(erro).__name__}: {erro}"
+            if isinstance(erro, ColetaInterrompida):
+                status_geral = "interrompida"
             print(f"ERRO GERAL NA COLETA: {erro}")
             raise
         finally:
             fim = datetime.now()
             duracao = fim - inicio
-            _registrar_execucao({
+            registro = {
                 "ambiente": os.getenv("DESCTRL_ENV") or "producao",
                 "inicio": inicio.isoformat(timespec="seconds"),
                 "fim": fim.isoformat(timespec="seconds"),
@@ -222,8 +296,12 @@ class AgendadorColeta:
                 "origem": origem,
                 "etapas_solicitadas": etapas,
                 "log": str(arquivo_log) if arquivo_log else None,
-                "etapas": resultado,
-            })
+                # Se a execução parou no meio, guarda o resultado das etapas que terminaram.
+                "etapas": resultado if resultado is not None else (self._resultados or None),
+            }
+            if retomada_de:
+                registro["retomada_de"] = retomada_de
+            _registrar_execucao(registro)
             print("=" * 60)
             print(
                 f"FIM DA COLETA: {fim.strftime('%d/%m/%Y %H:%M:%S')}"
@@ -238,11 +316,69 @@ class AgendadorColeta:
     async def _executar_etapas(self, etapas):
         """Executa as etapas pedidas, na ordem padrão, e devolve os resultados."""
         titulos = dict(ETAPAS)
-        resultados = {}
+        resultados = self._resultados
         for indice, chave in enumerate(etapas, start=1):
             print(f"\n[{indice}/{len(etapas)}] {titulos[chave]}")
-            resultados[NOME_RESULTADO[chave]] = await self._executar_etapa(chave)
+            resultado = await self._executar_etapa_com_retomada(chave, indice, len(etapas))
+            resultados[NOME_RESULTADO[chave]] = resultado
+            if self.ao_concluir_etapa:
+                self.ao_concluir_etapa(chave, resultado)
         return resultados
+
+    async def _executar_etapa_com_retomada(self, chave, indice, total):
+        """Roda a etapa; se uma queda de conexão a atrapalhou, espera e refaz."""
+        titulo = dict(ETAPAS)[chave]
+        for tentativa in range(1, TENTATIVAS_POR_ETAPA + 1):
+            if tentativa > 1:
+                print(f"\n[{indice}/{total}] {titulo} (refeita: tentativa {tentativa} de {TENTATIVAS_POR_ETAPA})")
+            quedas_antes = self._quedas()
+            erro = None
+            try:
+                resultado = await self._executar_etapa(chave)
+            except Exception as excecao:
+                erro, resultado = excecao, None
+
+            houve_queda = self._quedas() > quedas_antes or (erro is not None and erro_de_conexao(erro))
+            status = resultado.get("status") if isinstance(resultado, dict) else None
+            atrapalhada = erro is not None or status != "concluida"
+            if not (houve_queda and atrapalhada):
+                if erro is not None:
+                    raise erro
+                return resultado
+
+            if tentativa == TENTATIVAS_POR_ETAPA:
+                if erro is not None:
+                    raise ColetaInterrompida(
+                        f"A etapa \"{titulo}\" caiu por falta de conexão {TENTATIVAS_POR_ETAPA} vezes."
+                    ) from erro
+                return resultado
+
+            motivo = f"{type(erro).__name__}" if erro is not None else f"terminou com status {status}"
+            print(
+                f"\n[CONEXÃO] A etapa \"{titulo}\" foi atrapalhada por uma queda de conexão ({motivo}). "
+                "Ela será refeita quando a conexão voltar; refazer não duplica dados."
+            )
+            if not await asyncio.to_thread(self._aguardar_conexao):
+                raise ColetaInterrompida(
+                    f"A conexão não voltou em {ESPERA_MAXIMA_CONEXAO // 3600} h, durante a etapa \"{titulo}\"."
+                ) from erro
+            _descartar_conexoes()
+
+    def _quedas(self):
+        return getattr(self.vigia, "quedas", 0) if self.vigia is not None else 0
+
+    def _aguardar_conexao(self):
+        """Espera a conexão voltar. Diz se voltou antes do limite."""
+        if self.vigia is not None:
+            return self.vigia.aguardar_conexao(ESPERA_MAXIMA_CONEXAO)
+        # Sem vigia (por exemplo, coleta rodando no próprio servidor): espera o banco responder.
+        prazo = time.monotonic() + ESPERA_MAXIMA_CONEXAO
+        while time.monotonic() < prazo:
+            if _banco_responde():
+                return True
+            print(f"[CONEXÃO] Banco sem resposta; nova tentativa em {INTERVALO_TESTE_BANCO} s.")
+            time.sleep(INTERVALO_TESTE_BANCO)
+        return False
 
     async def _executar_etapa(self, chave):
         if chave == "catalogo":
