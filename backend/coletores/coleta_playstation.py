@@ -33,6 +33,9 @@ from ..servicos.ligacao_console import ligar_console_pc
 LOJA = "playstation"
 COBERTURA_MINIMA = 0.9
 TAMANHO_BLOCO = 500
+# Consultas simultâneas à loja. Teste de 10/12/2026: 12 dobrou a velocidade
+# (28 jogos/s contra 14 com 6), sem nenhum 429.
+PARALELOS = 12
 
 
 def _json(linhas):
@@ -222,7 +225,7 @@ def _gravar_detalhes(db, detalhes, agora):
     return len(edicoes), mudancas
 
 
-def coletar_playstation(paralelos=6, limite=None):
+def coletar_playstation(paralelos=PARALELOS, limite=None):
     inicio = time.monotonic()
     agora = datetime.now(timezone.utc)
     db = SessionLocal()
@@ -287,7 +290,7 @@ def coletar_playstation(paralelos=6, limite=None):
 def main():
     parser = argparse.ArgumentParser(description="Coleta da PlayStation Store para a área de console.")
     parser.add_argument("--limite", type=int, default=None, help="consulta só os N primeiros jogos (teste).")
-    parser.add_argument("--paralelos", type=int, default=6)
+    parser.add_argument("--paralelos", type=int, default=PARALELOS)
     args = parser.parse_args()
     resultado = coletar_playstation(paralelos=args.paralelos, limite=args.limite)
     print(json.dumps(resultado, ensure_ascii=False, indent=2, default=str))

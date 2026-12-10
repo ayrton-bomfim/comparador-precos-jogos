@@ -59,8 +59,9 @@ FALLBACK_INTERVAL_SECONDS = 1.5
 MAX_FALLBACKS_POR_EXECUCAO = 300
 # Jogo DISPONIVEL sem preço já verificado individualmente há menos destes
 # dias não é consultado de novo. Sem isso, os mesmos ~100 jogos (fora de
-# venda, sem conclusão de disponibilidade) custavam ~14 min todo dia.
-REVERIFICAR_SEM_PRECO_DIAS = 7
+# venda, sem conclusão de disponibilidade) custavam ~14 min todo dia. Com 7
+# dias ainda eram ~100 consultas por coleta, quase todas inconclusivas.
+REVERIFICAR_SEM_PRECO_DIAS = 30
 COMMIT_PROGRESSO_A_CADA = 100
 # Abaixo desta fração de jogos com preço obtido, a etapa é marcada como falha.
 COBERTURA_MINIMA = 0.9
@@ -276,11 +277,34 @@ async def _executar_fallback_preco(coletor, jogo):
         f"  Fallback individual para Steam ID {jogo.steam_id}..."
     )
 
-    dados = await coletor.coletar_fallback_preco(jogo.steam_id)
+    # Sem a página da loja via navegador: abrir um Chromium por jogo custava
+    # vários segundos e quase nunca achava preço que o AppDetails não tinha.
+    dados = await coletor.coletar_fallback_preco(jogo.steam_id, usar_pagina=False)
 
     await asyncio.sleep(FALLBACK_INTERVAL_SECONDS)
 
     return dados
+
+
+def _preco_da_verificacao(verificacao):
+    """Preço que a verificação de disponibilidade já leu do AppDetails.
+
+    Devolve o mesmo formato do fallback individual (ou None), para os jogos
+    sem preço no GetItems não consultarem o AppDetails duas vezes.
+    """
+    if not isinstance(verificacao, dict):
+        return None
+    dados = verificacao.get("dados") or {}
+    preco = dados.get("steam_preco_atual_brl")
+    if preco is None:
+        return None
+    original = dados.get("steam_preco_original_brl")
+    return {
+        "preco": preco,
+        "preco_sem_desconto": original if original is not None else preco,
+        "desconto": f"{int(dados.get('steam_desconto_percentual') or 0)}%",
+        "fonte": "APPDETAILS",
+    }
 
 
 def _disponibilidade_precisa_de_verificacao(jogo, forcar=False):
@@ -399,6 +423,10 @@ def _verificar_disponibilidade_br_diaria(
     else:
         # Não apagar nem substituir status em erro de rede/429.
         resumo["erros_disponibilidade"] += 1
+        if classificacao_execucao == "APPDETAILS_SUCCESS_FALSE":
+            # Resposta definitiva da Steam (app fora da loja no Brasil), não
+            # falha de rede: só marca a data, para não repetir todo dia.
+            jogo.steam_dados_atualizados_em = datetime.now()
         print(
             f"  Disponibilidade não atualizada: {classificacao_execucao} "
             f"{erro or ''}".rstrip()
@@ -694,8 +722,9 @@ async def _coletar_precos_diarios(db, coletor, limite_jogos=None):
             descartadas += 1
             ignorados += 1
 
-    # Jogos sem preço no GetItems: AppDetails -> página da loja e, se nada
-    # funcionar, revalida a disponibilidade regional.
+    # Jogos sem preço no GetItems: uma verificação de disponibilidade só
+    # (AppDetails e, se ele não tiver preço, a página da loja), que também
+    # devolve o preço quando a Steam informa um.
     resumo_disponibilidade = _resumo_disponibilidade_vazio()
     disponibilidade_tentados = set()
     resolvidos_fallback = 0
@@ -716,21 +745,21 @@ async def _coletar_precos_diarios(db, coletor, limite_jogos=None):
             + "..."
         )
     for candidato in a_verificar[:MAX_FALLBACKS_POR_EXECUCAO]:
-        dados_fallback = await _executar_fallback_preco(coletor, candidato)
+        print(f"  Steam ID {candidato.steam_id}:")
+        jogo = db.get(Jogo, candidato.id)
+        verificacao = _verificar_disponibilidade_br_diaria(
+            db,
+            jogo,
+            disponibilidade_tentados,
+            resumo_disponibilidade,
+            motivo="sem preço no GetItems",
+            forcar=True,
+        )
         estado = _aplicar_preco_confirmado(
             _promocao_de_dados(dados_lote.get(str(candidato.steam_id))),
-            dados_fallback,
+            _preco_da_verificacao(verificacao),
         )
         if estado is None:
-            jogo = db.get(Jogo, candidato.id)
-            _verificar_disponibilidade_br_diaria(
-                db,
-                jogo,
-                disponibilidade_tentados,
-                resumo_disponibilidade,
-                motivo="preço não confirmado pelo GetItems/fallback",
-                forcar=True,
-            )
             ignorados += 1
             continue
 

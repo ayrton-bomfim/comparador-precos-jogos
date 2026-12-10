@@ -640,7 +640,7 @@ class SteamColetor(ColetorBase):
 
             if playwright:
                 await playwright.stop()
-    async def coletar_fallback_preco(self, jogo_id):
+    async def coletar_fallback_preco(self, jogo_id, usar_pagina=True):
         """
         Consulta uma fonte individual somente quando o GetItems em lote
         precisa de confirmação.
@@ -702,6 +702,14 @@ class SteamColetor(ColetorBase):
                         ),
                         "fonte": "APPDETAILS",
                     }
+
+            if not usar_pagina:
+                return {
+                    "preco": "N/A",
+                    "preco_sem_desconto": "N/A",
+                    "desconto": "0%",
+                    "fonte": "APPDETAILS_SEM_PRECO",
+                }
 
             # AppDetails não resolveu o preço. Agora usamos a página real
             # da loja, ignorando deliberadamente o cache do GetItems.
