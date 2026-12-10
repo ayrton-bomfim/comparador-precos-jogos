@@ -99,6 +99,7 @@ backend/diagnostico_preco_getitems.py
 backend/tests/egdata_promocao_etapa1/
 backend/desctrl_manager/build/
 backend/desctrl_manager/dist/
+backend/desctrl_manager/*.exe
 backend/desctrl_manager/logs/
 
 coletar_historico_steamdb.py
