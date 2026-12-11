@@ -49,7 +49,10 @@ RESULTADO_TAREFA = {
     267011: "ainda não rodou",
 }
 
-RE_ETAPA = re.compile(r"^\[(\d+)/(\d+)\]\s+(.+)$")
+RE_ETAPA = re.compile(r"^\[(\d+)(?:-(\d+))?/(\d+)\]\s+(.+)$")
+# Linhas das lojas que rodam ao mesmo tempo: "[Steam] ...".
+RE_LOJA = re.compile(r"^\[(Steam|Epic|PlayStation)\] (.*)$")
+RE_PROGRESSO_PS = re.compile(r"^\s*(\d+)/(\d+) \(\d+s\)$")
 RE_PROGRESSO = re.compile(r"(GetItems|EGDATA):\s+(\d+)/(\d+)")
 RE_HORA = re.compile(r"\b(\d{2}:\d{2}):\d{2}\b")
 
@@ -544,6 +547,12 @@ class Manager(tk.Tk):
         self._escrever_log(self.widgets.get("log"), linhas)
 
     def _interpretar(self, linha):
+        loja = RE_LOJA.match(linha)
+        if loja:
+            linha = loja.group(2)
+            if not linha.startswith("[CONEXÃO]"):
+                self._interpretar_loja(loja.group(1), linha)
+                return
         if linha.startswith(("[CONEXÃO] Conexão perdida", "[CONEXÃO] Sem conexão")):
             hora = RE_HORA.search(linha)
             self.progresso["sem_conexao"] = hora.group(1) if hora else datetime.now().strftime("%H:%M")
@@ -553,12 +562,44 @@ class Manager(tk.Tk):
             return
         etapa = RE_ETAPA.match(linha.strip())
         if etapa:
-            self.progresso.update(etapa=int(etapa.group(1)), total=int(etapa.group(2)),
-                                  titulo=etapa.group(3), fracao=0.0)
+            inicio = int(etapa.group(1))
+            self.progresso.update(etapa=inicio, ate=int(etapa.group(2) or inicio), total=int(etapa.group(3)),
+                                  titulo=etapa.group(4), fracao=0.0, lojas={})
             return
         andamento = RE_PROGRESSO.search(linha)
         if andamento and int(andamento.group(3)):
             self.progresso["fracao"] = min(0.95, int(andamento.group(2)) / int(andamento.group(3)) * 0.6)
+
+    def _interpretar_loja(self, loja, linha):
+        """Andamento de cada loja enquanto Steam, Epic e PlayStation rodam juntas."""
+        lojas = self.progresso.setdefault("lojas", {})
+        if linha.startswith("Etapa terminada"):
+            lojas[loja] = 1.0
+        elif linha.startswith("Etapa parou"):
+            lojas[loja] = "parou"
+        else:
+            andamento = RE_PROGRESSO.search(linha) or RE_PROGRESSO_PS.match(linha)
+            if andamento:
+                feitos, total = int(andamento.groups()[-2]), int(andamento.groups()[-1])
+                if total:
+                    lojas[loja] = min(0.95, feitos / total * 0.9)
+            else:
+                lojas.setdefault(loja, 0.0)
+
+    @staticmethod
+    def _texto_lojas(lojas):
+        partes = []
+        for loja in ("Steam", "Epic", "PlayStation"):
+            if loja not in lojas:
+                continue
+            estado = lojas[loja]
+            if estado == "parou":
+                partes.append(f"{loja} parou")
+            elif estado >= 1:
+                partes.append(f"{loja} ✓")
+            else:
+                partes.append(f"{loja} {estado:.0%}" if estado else f"{loja} começando")
+        return " · ".join(partes)
 
     def _mostrar_progresso(self):
         atual = self.execucao
@@ -571,11 +612,19 @@ class Manager(tk.Tk):
             decorrido = formatar_duracao((datetime.now() - inicio).total_seconds())
             texto = (f"Etapa {p['etapa']} de {p['total']}: {p['titulo']}" if p["total"]
                      else "Preparando (abrindo túnel e carregando dados)...")
+            em_paralelo = p["total"] and p.get("ate", p["etapa"]) > p["etapa"]
+            if em_paralelo:
+                texto = f"Etapas {p['etapa']} a {p['ate']} de {p['total']}: {p['titulo']}"
+                if p.get("lojas"):
+                    texto += f"  ({self._texto_lojas(p['lojas'])})"
             info = f"Origem: {atual.get('origem')} · iniciada às {inicio:%H:%M} · {decorrido} decorridos · PID {atual['pid']}"
             if atual.get("ambiente") == "dev":
                 info += " · banco DEV (teste)"
             total = p["total"] or 1
             valor = ((max(p["etapa"], 1) - 1) + p["fracao"]) / total * 1000 if p["total"] else 0
+            if em_paralelo:
+                feito = sum(v for v in (p.get("lojas") or {}).values() if isinstance(v, float))
+                valor = (p["etapa"] - 1 + feito) / total * 1000
             if p.get("sem_conexao"):
                 texto = (f"Sem conexão desde {p['sem_conexao']}: esperando a internet voltar "
                          "para continuar sozinha" + (f" (etapa {p['etapa']} de {p['total']})" if p["total"] else ""))

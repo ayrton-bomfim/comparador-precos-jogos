@@ -15,6 +15,10 @@ Cada loja informa a cobertura (fração do catálogo com preço obtido). Abaixo
 de 90%, a etapa é marcada como falha, para que quebras de fonte não passem
 despercebidas como "parcial".
 
+Steam, Epic e PlayStation rodam ao mesmo tempo, depois do catálogo: são lojas
+diferentes e uma não depende da outra. Cada linha que elas escrevem no log
+começa com o nome da loja ("[Steam] ..."), para não se misturarem.
+
 Quedas de conexão: se a internet ou o banco cair durante uma etapa, a coleta
 espera a conexão voltar (até 2 h) e refaz só aquela etapa. Refazer não
 duplica dados, porque as lojas só gravam o que mudou desde o último registro.
@@ -37,8 +41,11 @@ COLETA_HORARIO no arquivo .env.
 
 import argparse
 import asyncio
+import contextvars
 import json
 import os
+import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -81,6 +88,77 @@ NOME_RESULTADO = {
     "limpeza": "recomendacoes_comunidade",
     "precos_atuais": "precos_atuais",
 }
+
+
+# Etapas que consultam lojas diferentes e não dependem uma da outra: rodam
+# juntas, cada uma na sua thread. Antes, uma esperava a outra (~40 min no total).
+ETAPAS_EM_PARALELO = ("steam", "epic", "playstation")
+ROTULO_LOJA = {"steam": "Steam", "epic": "Epic", "playstation": "PlayStation"}
+
+# Nome da loja da etapa que está escrevendo (vale para a etapa e para as
+# threads que ela cria com asyncio.to_thread, que copiam o contexto).
+_ETIQUETA = contextvars.ContextVar("etiqueta_saida", default=None)
+
+
+class _SaidaEtiquetada:
+    """Saída que junta cada linha inteira e põe "[Loja] " na frente.
+
+    Com as lojas rodando juntas, os pedaços de linha de uma (print com end="")
+    se misturariam com os das outras. Aqui cada thread acumula o próprio texto
+    até o fim da linha, e só linhas completas são escritas, uma de cada vez.
+    """
+
+    def __init__(self, destino):
+        self.destino = destino
+        self.encoding = getattr(destino, "encoding", "utf-8")
+        self._trava = threading.Lock()
+        self._pendente = {}
+
+    def write(self, texto):
+        etiqueta = _ETIQUETA.get()
+        chave = (threading.get_ident(), etiqueta)
+        with self._trava:
+            *linhas, resto = (self._pendente.pop(chave, "") + texto).split("\n")
+            if resto:
+                self._pendente[chave] = resto
+            if linhas:
+                self.destino.write("".join(self._formatar(etiqueta, linha) for linha in linhas))
+        return len(texto)
+
+    @staticmethod
+    def _formatar(etiqueta, linha):
+        return f"[{etiqueta}] {linha}\n" if etiqueta and linha.strip() else f"{linha}\n"
+
+    def descarregar(self):
+        """Escreve o que ficou sem quebra de linha no fim."""
+        with self._trava:
+            pendentes, self._pendente = self._pendente, {}
+            for (_, etiqueta), resto in pendentes.items():
+                self.destino.write(self._formatar(etiqueta, resto))
+
+    def flush(self):
+        try:
+            self.destino.flush()
+        except Exception:
+            pass
+
+    def isatty(self):
+        return False
+
+
+def _agrupar_etapas(etapas):
+    """[[catalogo], [steam, epic, playstation], [alertas], ...]: as lojas seguidas viram um grupo."""
+    grupos = []
+    for chave in etapas:
+        if chave in ETAPAS_EM_PARALELO and grupos and grupos[-1][0] in ETAPAS_EM_PARALELO:
+            grupos[-1].append(chave)
+        else:
+            grupos.append([chave])
+    return grupos
+
+
+def _juntar_nomes(nomes):
+    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
 
 
 TENTATIVAS_POR_ETAPA = 3
@@ -314,16 +392,72 @@ class AgendadorColeta:
         return status_geral
 
     async def _executar_etapas(self, etapas):
-        """Executa as etapas pedidas, na ordem padrão, e devolve os resultados."""
+        """Executa as etapas pedidas, na ordem padrão, e devolve os resultados.
+
+        Steam, Epic e PlayStation rodam juntas; as demais, uma de cada vez.
+        """
         titulos = dict(ETAPAS)
-        resultados = self._resultados
-        for indice, chave in enumerate(etapas, start=1):
-            print(f"\n[{indice}/{len(etapas)}] {titulos[chave]}")
-            resultado = await self._executar_etapa_com_retomada(chave, indice, len(etapas))
-            resultados[NOME_RESULTADO[chave]] = resultado
-            if self.ao_concluir_etapa:
-                self.ao_concluir_etapa(chave, resultado)
-        return resultados
+        total = len(etapas)
+        indice = 1
+        for grupo in _agrupar_etapas(etapas):
+            if len(grupo) == 1:
+                chave = grupo[0]
+                print(f"\n[{indice}/{total}] {titulos[chave]}")
+                resultado = await self._executar_etapa_com_retomada(chave, indice, total)
+                self._concluir_etapa(chave, resultado)
+            else:
+                await self._executar_em_paralelo(grupo, indice, total)
+            indice += len(grupo)
+        # Resumo na ordem padrão, não na ordem em que as lojas terminaram.
+        nomes = [NOME_RESULTADO[chave] for chave in etapas]
+        return {nome: self._resultados[nome] for nome in nomes if nome in self._resultados}
+
+    def _concluir_etapa(self, chave, resultado):
+        self._resultados[NOME_RESULTADO[chave]] = resultado
+        if self.ao_concluir_etapa:
+            self.ao_concluir_etapa(chave, resultado)
+
+    async def _executar_em_paralelo(self, grupo, indice, total):
+        """Roda as lojas do grupo ao mesmo tempo e espera todas terminarem.
+
+        Se uma parar (por exemplo, a conexão não voltou), as outras terminam
+        normalmente e ficam registradas como concluídas; só a que parou fica
+        para o "Continuar de onde parou".
+        """
+        titulos = dict(ETAPAS)
+        nomes = [ROTULO_LOJA[chave] for chave in grupo]
+        print(f"\n[{indice}-{indice + len(grupo) - 1}/{total}] {_juntar_nomes(nomes)} ao mesmo tempo")
+        print("Cada linha das lojas começa com o nome dela, por exemplo [Steam].")
+
+        async def rodar(chave, posicao):
+            _ETIQUETA.set(ROTULO_LOJA[chave])
+            inicio = time.monotonic()
+            print(titulos[chave])
+            try:
+                resultado = await self._executar_etapa_com_retomada(chave, posicao, total)
+            except Exception as erro:
+                print(f"Etapa parou: {type(erro).__name__}: {erro}")
+                raise
+            self._concluir_etapa(chave, resultado)
+            status = resultado.get("status", "-") if isinstance(resultado, dict) else "-"
+            print(f"Etapa terminada em {(time.monotonic() - inicio) / 60:.1f} min (status={status})")
+            return resultado
+
+        saida, erros_saida = sys.stdout, sys.stderr
+        sys.stdout, sys.stderr = _SaidaEtiquetada(saida), _SaidaEtiquetada(erros_saida)
+        try:
+            retornos = await asyncio.gather(
+                *(rodar(chave, indice + i) for i, chave in enumerate(grupo)),
+                return_exceptions=True,
+            )
+        finally:
+            sys.stdout.descarregar()
+            sys.stderr.descarregar()
+            sys.stdout, sys.stderr = saida, erros_saida
+
+        falhas = [r for r in retornos if isinstance(r, BaseException)]
+        if falhas:
+            raise next((f for f in falhas if isinstance(f, ColetaInterrompida)), falhas[0])
 
     async def _executar_etapa_com_retomada(self, chave, indice, total):
         """Roda a etapa; se uma queda de conexão a atrapalhou, espera e refaz."""
@@ -385,13 +519,16 @@ class AgendadorColeta:
             from .catalogo_diario import atualizar_catalogo
             return await asyncio.to_thread(atualizar_catalogo)
 
+        # Steam e Epic são async, mas fazem chamadas que bloqueiam (requests,
+        # banco): cada uma ganha a própria thread e o próprio loop, para não
+        # travar as outras lojas que rodam ao mesmo tempo.
         if chave == "steam":
-            resultado = await coletar_historico_precos()
+            resultado = await asyncio.to_thread(asyncio.run, coletar_historico_precos())
             print(f"Resultado Steam: {resultado}")
             return resultado or {"status": "sem_resumo", "fonte": "Steam"}
 
         if chave == "epic":
-            resultado = await coletar_historico_epic()
+            resultado = await asyncio.to_thread(asyncio.run, coletar_historico_epic())
             return resultado or {"status": "sem_resumo", "fonte": "ITAD+EGDATA"}
 
         if chave == "playstation":
