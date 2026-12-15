@@ -952,6 +952,10 @@ PUBLICADORAS_RELEVANTES = (
     "plaion", "nacon", "dotemu", "humble games", "curve", "private division", "the arcade crew",
 )
 LIMITE_DESTAQUES_TOPO = 8
+# Ofertas guardadas no ranking: as do topo mais as que completam "Oportunidades de preço".
+LIMITE_RANKING_OFERTAS = 40
+# Desconto mínimo para uma oferta automática entrar em "Oportunidades de preço".
+DESCONTO_MINIMO_OPORTUNIDADE = 30
 _CACHE_DESTAQUES_SEGUNDOS = 600
 _CACHE_RESUMO_SEGUNDOS = 3600
 _CACHE_SECOES_SEGUNDOS = 120
@@ -1013,7 +1017,17 @@ def obter_destaques_topo(db: Session = Depends(get_db)):
     return _valor_em_cache("destaques", _CACHE_DESTAQUES_SEGUNDOS, db, _calcular_destaques)
 
 
-def _calcular_destaques(db: Session):
+def _ranking_ofertas(db: Session):
+    """Ids das ofertas relevantes, da melhor para a pior, no máximo uma por publicadora.
+
+    Usado pelo carrossel do topo (as primeiras) e para completar a seção
+    "Oportunidades de preço" quando a curadoria tem poucas promoções ativas.
+    Fica em cache: varre todos os jogos em promoção.
+    """
+    return _valor_em_cache("ranking_ofertas", _CACHE_DESTAQUES_SEGUNDOS, db, _calcular_ranking_ofertas)
+
+
+def _calcular_ranking_ofertas(db: Session):
     descontos = jogos_em_promocao(db)
     candidatos = []
     ids = list(descontos)
@@ -1038,10 +1052,20 @@ def _calcular_destaques(db: Session):
         if chave in publicadoras:
             continue
         publicadoras.add(chave)
-        escolhidos.append(jogo)
-        if len(escolhidos) >= LIMITE_DESTAQUES_TOPO:
+        escolhidos.append((jogo.id, int(descontos.get(jogo.id) or 0)))
+        if len(escolhidos) >= LIMITE_RANKING_OFERTAS:
             break
+    return escolhidos
 
+
+def _jogos_por_id(db: Session, ids):
+    por_id = {jogo.id: jogo for jogo in db.query(Jogo).filter(Jogo.id.in_(ids)).all()} if ids else {}
+    return [por_id[jogo_id] for jogo_id in ids if jogo_id in por_id]
+
+
+def _calcular_destaques(db: Session):
+    ids = [jogo_id for jogo_id, _ in _ranking_ofertas(db)[:LIMITE_DESTAQUES_TOPO]]
+    escolhidos = _jogos_por_id(db, ids)
     precos = _precos_atuais_vitrine(db, escolhidos)
     return [_serializar_jogo_vitrine(jogo, precos.get(jogo.id)) for jogo in escolhidos]
 
@@ -1194,6 +1218,19 @@ def _calcular_secoes(db: Session):
         return [jogo_id for jogo_id in ids if estados.get(jogo_id) == "ativa"]
 
     oportunidades = jogos_visiveis(ativos(ids_oportunidades))[:LIMITE_SECAO_INICIAL]
+    # Poucas escolhas da curadoria com promoção ativa (elas acabam e a rotina diária
+    # as remove): completa com as melhores ofertas automáticas, sem repetir as que
+    # já giram no topo da página.
+    if len(oportunidades) < LIMITE_SECAO_INICIAL:
+        ranking = _ranking_ofertas(db)
+        ja_usados = {jogo.id for jogo in oportunidades} | {
+            jogo_id for jogo_id, _ in ranking[:LIMITE_DESTAQUES_TOPO]
+        }
+        complemento = [
+            jogo_id for jogo_id, desconto in ranking[LIMITE_DESTAQUES_TOPO:]
+            if desconto >= DESCONTO_MINIMO_OPORTUNIDADE and jogo_id not in ja_usados
+        ]
+        oportunidades += jogos_visiveis(complemento)[: LIMITE_SECAO_INICIAL - len(oportunidades)]
 
     # Comunidade: votos primeiro; indicações da curadoria completam a seção.
     comunidade = jogos_visiveis(ativos(list(totais_recomendacoes)))[:LIMITE_SECAO_INICIAL]
@@ -1225,6 +1262,7 @@ def _calcular_secoes(db: Session):
 
 
 _CALCULOS_VITRINE = (
+    ("ranking_ofertas", _CACHE_DESTAQUES_SEGUNDOS, _calcular_ranking_ofertas),
     ("secoes", _CACHE_SECOES_SEGUNDOS, _calcular_secoes),
     ("destaques", _CACHE_DESTAQUES_SEGUNDOS, _calcular_destaques),
     ("brasil", _CACHE_DESTAQUES_SEGUNDOS, _calcular_brasil),
